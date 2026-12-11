@@ -1,33 +1,30 @@
 import type { MetadataRoute } from 'next'
-import { getAllServiceSlugs } from '@/lib/sanity/queries'
+import { getSitemapDocuments } from '@/lib/sanity/queries'
+import { canonicalUrl, servicePath } from '@/lib/seo'
 
-const BASE_URL = 'https://www.integritysolutions.ec'
-
-export const revalidate = 86400 // regenerate daily
+export const revalidate = 86400
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = await getAllServiceSlugs()
+  const { home, contact, services } = await getSitemapDocuments()
+  const entries: MetadataRoute.Sitemap = []
+  const seen = new Set<string>()
 
-  const serviceUrls: MetadataRoute.Sitemap = slugs.map(({ slug }) => ({
-    url: `${BASE_URL}/servicios/${slug.current}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }))
-
-  return [
-    {
-      url: BASE_URL,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1.0,
-    },
-    {
-      url: `${BASE_URL}/contacto`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    ...serviceUrls,
+  const documents = [
+    { path: '/', document: home },
+    { path: '/contacto', document: contact },
+    ...services.map((service) => ({ path: servicePath(service.slug), document: service })),
   ]
+
+  for (const { path, document } of documents) {
+    if (seen.has(path)) continue
+    seen.add(path)
+    if (document?.noIndex === true) continue
+    const lastModified = document?._updatedAt
+    entries.push({
+      url: canonicalUrl(path),
+      ...(lastModified && Number.isFinite(Date.parse(lastModified)) ? { lastModified } : {}),
+    })
+  }
+
+  return entries
 }

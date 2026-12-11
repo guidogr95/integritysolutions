@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getSiteSettings, getHomepage, getAllServices, getClientLogos } from '@/lib/sanity/queries'
-import { urlForImage } from '@/lib/sanity/image'
+import { buildPageMetadata } from '@/lib/seo'
 import { Hero } from '@/components/sections/Hero'
 import { AboutSection } from '@/components/sections/AboutSection'
 import { CertificationsBar } from '@/components/sections/CertificationsBar'
@@ -17,28 +17,28 @@ import { FaqSection } from '@/components/sections/FaqSection'
 
 export async function generateMetadata(): Promise<Metadata> {
   const [homepage, siteSettings] = await Promise.all([getHomepage(), getSiteSettings()])
-  const seo = homepage?.seo ?? siteSettings?.defaultSeo
+  const seo = homepage?.seo
+  const cmsTitle = seo?.metaTitle?.trim()
+  // The current CMS title was saved with its last word truncated.
+  const title = cmsTitle && cmsTitle !== 'Integrity Solutions | Evaluación de Integridad de Talento H'
+    ? cmsTitle
+    : 'Pruebas poligráficas en Ecuador'
 
-  const ogImageUrl = seo?.ogImage
-    ? urlForImage(seo.ogImage).width(1200).height(630).url()
-    : undefined
+  const cmsDescription = seo?.metaDescription?.trim()
+  const description = cmsDescription &&
+    cmsDescription !== 'Empresa ecuatoriana con 18+ años evaluando la integridad del talento humano. Polígrafo, verificación de antecedentes (Integrity Report) y AMITAI® Honestidad'
+    ? cmsDescription
+    : 'Pruebas poligráficas, verificación de antecedentes y evaluación de integridad para empresas en Ecuador. Oficinas en Quito y Guayaquil.'
 
-  return {
-    title: seo?.metaTitle ?? 'Integrity Solutions — Evaluación de Integridad del Talento Humano',
-    description:
-      seo?.metaDescription ??
-      'Empresa ecuatoriana especializada en evaluación de integridad del talento humano mediante polígrafo, Integrity Report, AMITAI y Seguridad Vial.',
-    openGraph: {
-      title: seo?.metaTitle ?? 'Integrity Solutions',
-      description: seo?.metaDescription,
-      images: ogImageUrl ? [ogImageUrl] : [],
-      url: 'https://www.integritysolutions.ec',
-    },
-    alternates: {
-      canonical: 'https://www.integritysolutions.ec',
-    },
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-  }
+  return buildPageMetadata({
+    path: '/',
+    title,
+    description,
+    noIndex: seo?.noIndex,
+    shareImage: seo?.ogImage,
+    defaultShareImage: siteSettings?.defaultSeo?.ogImage,
+    logo: siteSettings?.logo,
+  })
 }
 
 export default async function HomePage() {

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllServiceSlugs, getService, getSiteSettings } from '@/lib/sanity/queries'
-import { urlForImage } from '@/lib/sanity/image'
+import { buildPageMetadata, ORGANIZATION_ID, servicePath, SITE_ORIGIN } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { ServiceHero } from '@/components/service/ServiceHero'
 import { BenefitsList } from '@/components/service/BenefitsList'
@@ -29,42 +30,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!service) return {}
 
   const seo = service.seo
-  const title = seo?.metaTitle ?? `${service.title} | ${siteSettings?.companyName ?? 'Integrity Solutions'}`
-  const description = seo?.metaDescription ?? service.description
+  const cmsTitle = seo?.metaTitle?.trim()
+  const title = slug === 'poligrafo' && (!cmsTitle ||
+    cmsTitle === 'Polígrafo Quito y Guayaquil — Certificado APA | Integrity Solutions')
+    ? 'Pruebas poligráficas en Quito y Guayaquil'
+    : cmsTitle || service.title
 
-  const ogImageUrl = seo?.ogImage
-    ? urlForImage(seo.ogImage).width(1200).height(630).url()
-    : service.heroImage
-      ? urlForImage(service.heroImage).width(1200).height(630).url()
-      : undefined
-
-  return {
+  return buildPageMetadata({
+    path: servicePath(slug),
     title,
-    description,
-    keywords: [
-      service.title,
-      'integridad del talento humano Ecuador',
-      'Integrity Solutions',
-      ...(service.seo?.metaTitle ? [service.seo.metaTitle] : []),
-    ],
-    openGraph: {
-      title,
-      description: description ?? undefined,
-      images: ogImageUrl ? [ogImageUrl] : [],
-      locale: 'es_EC',
-      type: 'website',
-      url: `https://www.integritysolutions.ec/servicios/${slug}`,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description: description ?? undefined,
-    },
-    alternates: {
-      canonical: `https://www.integritysolutions.ec/servicios/${slug}`,
-    },
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-  }
+    description: seo?.metaDescription?.trim() || service.shortDescription || service.description,
+    noIndex: seo?.noIndex,
+    shareImage: seo?.ogImage?.asset?._ref ? seo.ogImage : service.heroImage,
+    defaultShareImage: siteSettings?.defaultSeo?.ogImage,
+    logo: siteSettings?.logo,
+  })
 }
 
 export default async function ServicePage({ params }: PageProps) {
@@ -76,6 +56,8 @@ export default async function ServicePage({ params }: PageProps) {
   const hasTrainingPrograms =
     service.trainingPrograms && service.trainingPrograms.length > 0
 
+  const serviceUrl = `${SITE_ORIGIN}${servicePath(slug)}`
+
   // JSON-LD BreadcrumbList
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -85,19 +67,19 @@ export default async function ServicePage({ params }: PageProps) {
         '@type': 'ListItem',
         position: 1,
         name: 'Inicio',
-        item: 'https://www.integritysolutions.ec',
+        item: `${SITE_ORIGIN}/`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Servicios',
-        item: 'https://www.integritysolutions.ec/#servicios',
+        item: `${SITE_ORIGIN}/#servicios`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: service.title,
-        item: `https://www.integritysolutions.ec/servicios/${slug}`,
+        item: serviceUrl,
       },
     ],
   }
@@ -108,12 +90,9 @@ export default async function ServicePage({ params }: PageProps) {
     '@type': 'Service',
     name: service.title,
     description: service.description ?? undefined,
-    url: `https://www.integritysolutions.ec/servicios/${slug}`,
-    provider: {
-      '@type': 'Organization',
-      name: 'Integrity Solutions',
-      url: 'https://www.integritysolutions.ec',
-    },
+    '@id': `${serviceUrl}#service`,
+    url: serviceUrl,
+    provider: { '@id': ORGANIZATION_ID },
     areaServed: {
       '@type': 'Country',
       name: 'Ecuador',
@@ -122,14 +101,8 @@ export default async function ServicePage({ params }: PageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
-      />
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={serviceJsonLd} />
 
       <Breadcrumb
         items={[
