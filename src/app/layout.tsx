@@ -78,7 +78,18 @@ function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
     telephone: siteSettings?.whatsappNumber ? `+${siteSettings.whatsappNumber}` : '+593995527670',
     address: offices.length > 0 ? offices : undefined,
     openingHours: siteSettings?.businessHours,
-    sameAs: siteSettings?.socialLinks?.map((s) => s.url) ?? [],
+    sameAs: siteSettings?.socialLinks?.filter((s) => s.platform.toLowerCase() !== 'whatsapp').map((s) => s.url) ?? [],
+    location: siteSettings?.offices?.map((office) => ({
+      '@type': 'Place',
+      name: `Oficina ${office.city}`,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: office.city,
+        addressCountry: 'EC',
+        streetAddress: [office.addressLine1, office.addressLine2].filter(Boolean).join(', '),
+      },
+      telephone: office.phones,
+    })),
   }
 }
 

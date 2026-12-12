@@ -101,7 +101,7 @@ Everything that must be preserved from the current website.
 | Platform | URL |
 |----------|-----|
 | Facebook | https://www.facebook.com/IntegritySolutionsEC |
-| LinkedIn | https://www.linkedin.com/company/integrity-solutions-ec/ |
+| LinkedIn | https://www.linkedin.com/company/integritysolutions-ec/ |
 | Google Business | http://integrity-solutions.negocio.site/ |
 | Email | info@integritysolutions.ec |
 | WhatsApp | Linked in contact page |

@@ -1,5 +1,6 @@
 import { sanityFetch as _sanityFetch } from './live'
 import { client } from './client'
+import { applyContactOverrides } from './contact-overrides'
 import type {
   SiteSettingsData,
   HomepageData,
@@ -54,6 +55,7 @@ const siteSettingsQuery = groq`*[_type == "siteSettings"][0] {
   companyName,
   companyFoundedYear,
   email,
+  emails,
   whatsappNumber,
   offices[] {
     _key,
@@ -75,11 +77,11 @@ const siteSettingsQuery = groq`*[_type == "siteSettings"][0] {
 }`
 
 export async function getSiteSettings(): Promise<SiteSettingsData> {
-  const { data } = await sanityFetch<SiteSettingsData>({
+  const { data } = await sanityFetch<SiteSettingsData | null>({
     query: siteSettingsQuery,
     tags: ['siteSettings'],
   })
-  return data
+  return applyContactOverrides(data ?? { _id: 'siteSettings', _type: 'siteSettings', companyName: 'Integrity Solutions' })
 }
 
 // ---------------------------------------------------------------------------

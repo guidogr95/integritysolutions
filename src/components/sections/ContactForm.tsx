@@ -1,5 +1,7 @@
 'use client'
 
+import { whatsappUrl } from '@/lib/contact'
+
 import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { Button } from '@/components/ui/Button'
@@ -181,7 +183,7 @@ export function ContactForm({
 
           {whatsappNumber && (
             <a
-              href={`https://wa.me/${whatsappNumber}`}
+              href={whatsappUrl(whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-4 rounded-[6px] text-lg font-semibold font-heading tracking-wide text-white transition-opacity duration-200 hover:opacity-90"

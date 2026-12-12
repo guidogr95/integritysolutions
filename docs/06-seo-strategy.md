@@ -106,7 +106,7 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   ],
   "sameAs": [
     "https://www.facebook.com/IntegritySolutionsEC",
-    "https://www.linkedin.com/company/integrity-solutions-ec/"
+    "https://www.linkedin.com/company/integritysolutions-ec/"
   ],
   "openingHoursSpecification": {
     "@type": "OpeningHoursSpecification",

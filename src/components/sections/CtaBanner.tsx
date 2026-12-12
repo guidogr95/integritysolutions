@@ -1,3 +1,4 @@
+import { whatsappUrl } from '@/lib/contact'
 import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -14,9 +15,7 @@ export function CtaBanner({ data, whatsappNumber }: CtaBannerProps) {
   const heading = data?.heading ?? 'Proteja su empresa antes de que ocurra el problema'
   const ctaText = data?.ctaText ?? 'Solicitar evaluación'
   const ctaHref = data?.ctaHref ?? '/contacto'
-  const waHref = whatsappNumber
-    ? `https://wa.me/${whatsappNumber}?text=Hola%2C%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20sobre%20sus%20servicios.`
-    : null
+  const waHref = whatsappNumber ? whatsappUrl(whatsappNumber) : null
 
   const renderHeading = () => {
     if (!data?.highlightedWord) return heading
