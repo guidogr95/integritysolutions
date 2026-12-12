@@ -1,0 +1,44 @@
+name: SEO checks
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and SEO (${{ matrix.context }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        context: [production, deploy-preview]
+    env:
+      CONTEXT: ${{ matrix.context }}
+      # Public identifiers used for anonymous reads of published documents.
+      NEXT_PUBLIC_SANITY_PROJECT_ID: fmq3q28r
+      NEXT_PUBLIC_SANITY_DATASET: production
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check HTTP responses
+        run: |
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://127.0.0.1:3000/
+          if [ "$CONTEXT" = deploy-preview ]; then
+            python3 scripts/check-seo.py --preview http://127.0.0.1:3000
+          else
+            python3 scripts/check-seo.py http://127.0.0.1:3000
+          fi

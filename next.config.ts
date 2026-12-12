@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next'
 
+const isPreview = ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT ?? '')
+  || process.env.VERCEL_ENV === 'preview'
+
 const nextConfig: NextConfig = {
   async redirects() {
     return [
@@ -12,7 +15,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{
-      source: '/studio/:path*',
+      source: isPreview ? '/:path*' : '/studio/:path*',
       headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
     }]
   },

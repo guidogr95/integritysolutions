@@ -40,7 +40,7 @@ Rama local `feat/seo-technical-foundation`. Base de comparación `9b7d766` de `m
 | JSON-LD, enlaces e imágenes | JSON parseable y tipos, posiciones de migas e IDs relacionados comprobados en los cinco documentos. Doce enlaces internos y fragmentos válidos. Cuatro imágenes sociales únicas, cada una 200 y JPEG de 1200 × 630. |
 | Contenido y responsive | Playwright/Chrome en 1440 × 1000 y 390 × 844. Las cinco rutas mostraron el mismo contenido principal, encabezados, enlaces, alto, secciones y campos requeridos, sin desbordamiento horizontal. Capturas de Inicio, Contacto y Polígrafo en ambos tamaños. Los seis pares de capturas del área visible coincidieron píxel a píxel después de que terminaron las animaciones de entrada. El botón del menú móvil se expandió en la ejecución final. |
 | Formulario y Sanity Live | Se verificaron presencia del formulario, etiquetas y campos. La entrega de Resend y el entorno móvil físico quedaron sin ejecutar. Sanity Live en el navegador local registró CORS en ambos estados. |
-| Integración remota | Pendiente de acceso a Netlify y autorización de rama/PR. La validación local no certifica la configuración efectiva del adaptador en un Deploy Preview. |
+| Integración remota | Este registro describe el cierre local previo al PR. La revisión remota se sigue en GitHub Actions y en los checks del PR. Si el proveedor comparte un Deploy Preview, se valida su URL y su cabecera de indexación. |
 
 ### Lighthouse local de portada
 
