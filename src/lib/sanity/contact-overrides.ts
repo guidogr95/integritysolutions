@@ -9,7 +9,8 @@ const guayaquil: OfficeLocationData = {
   addressLine1: 'Edificio Ágora XXI, oficina 612',
   addressLine2: 'Av. Joaquín Orrantia, manzana 60, frente al Mall del Sol',
   phones: ['+593 99 552 7670', '+593 99 552 7732'],
-  mapEmbedUrl: 'https://www.google.com/maps?q=Edificio%20%C3%81gora%20XXI%2C%20Av.%20Joaqu%C3%ADn%20Orrantia%2C%20Guayaquil&output=embed',
+  // Google Maps place ID (CID) for Ágora Ciudad Viva.
+  mapEmbedUrl: 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s14917736331381568047',
 }
 
 export function applyContactOverrides(settings: SiteSettingsData): SiteSettingsData {
