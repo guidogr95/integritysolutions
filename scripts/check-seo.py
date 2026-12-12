@@ -70,6 +70,10 @@ class Page(HTMLParser):
             self.active = None
 
 
+def normalize_home_url(url):
+    return SITE + "/" if url == SITE else url
+
+
 def run_checks(origin, preview):
     request_origin = urlsplit(origin)
     for old, current in REDIRECTS.items():
@@ -95,9 +99,7 @@ def run_checks(origin, preview):
         canonical = SITE + path
         assert page.tags["canonical"] == page.tags["og:url"], path
         declared_canonical, = page.tags["canonical"]
-        if path == "/" and declared_canonical == SITE:
-            declared_canonical += "/"
-        assert declared_canonical == canonical, path
+        assert normalize_home_url(declared_canonical) == canonical, path
         assert page.tags["og:title"] == page.tags["twitter:title"] == [title], path
         description, = page.tags["description"]
         assert description.strip() and page.tags["og:description"] == [description], path
@@ -121,12 +123,11 @@ def run_checks(origin, preview):
     status, _, body = get(origin, "/sitemap.xml")
     assert status == 200
     entries = ElementTree.fromstring(body).findall("{*}url")
-    urls = [entry.findtext("{*}loc") for entry in entries]
+    urls = [normalize_home_url(entry.findtext("{*}loc")) for entry in entries]
     assert len(urls) == len(set(urls)) and all(url and url.startswith(SITE + "/") for url in urls), urls
     commercial_urls = {SITE + path for path in REDIRECTS.values()}
     assert commercial_urls.issubset(urls), urls
-    for entry in entries:
-        url = entry.findtext("{*}loc")
+    for url, entry in zip(urls, entries, strict=True):
         assert url in commercial_urls or urlsplit(url).path.startswith("/servicios/"), url
         last_modified = entry.findtext("{*}lastmod")
         assert url not in commercial_urls or last_modified, url
