@@ -2,7 +2,7 @@ name: SEO checks
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, feat/contact-conversion-optimization]
 
 permissions:
   contents: read
@@ -31,6 +31,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Check WhatsApp link construction
+        if: matrix.context == 'production'
+        run: node --test tests/contact.test.mjs
       - name: Check HTTP responses
         run: |
           node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000 &

@@ -61,3 +61,7 @@ Auditorías de contraste y tamaño de los objetivos marcadas en ambos estados. L
 - El encabezado `noindex` de Studio se comprueba en `/studio` y `/studio/structure`. El rastreo permite leer esa directiva. El acceso a la edición sigue sujeto a la autenticación de Sanity.
 - El grafo omite WhatsApp y el enlace anterior de LinkedIn en `sameAs`. El PR #22 aporta el perfil corregido al origen de datos.
 - Se conservaron código visible, CSS, fotos, navegación, animaciones, formularios y textos comerciales. Los cambios visibles en buscadores o al compartir enlaces son los metadatos previstos por el encargo.
+
+## Base de revisión
+
+El PR #20 toma como base el commit aprobado del PR #22. El layout conserva el grafo SEO y obtiene los perfiles y oficinas de la configuración que aplica los datos de contacto de #22. El orden de revisión e integración es #22, #20 y #23. Tras integrar cada base, confirmar la rama de destino del PR siguiente y repetir sus checks si se cambia.
