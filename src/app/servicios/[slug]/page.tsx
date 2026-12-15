@@ -35,9 +35,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const seo = service.seo
   const cmsTitle = seo?.metaTitle?.trim()
-  const title = slug === 'poligrafo' && (!cmsTitle ||
-    cmsTitle === 'Polígrafo Quito y Guayaquil — Certificado APA | Integrity Solutions')
-    ? 'Prueba de polígrafo en Quito y Guayaquil'
+  const content = serviceContent(slug)
+  // Only replace the audited titles. Subsequent editorial changes in Sanity take precedence.
+  const title = content && (!cmsTitle || cmsTitle === content.previousTitle)
+    ? content.searchTitle
     : cmsTitle || service.title
 
   return buildPageMetadata({
@@ -124,6 +125,7 @@ export default async function ServicePage({ params }: PageProps) {
 
       <ServiceHero
         title={heading}
+        headingClassName={slug === 'integrity-report' ? 'max-[384px]:text-[12.5vw]' : undefined}
         contactHref={contactHref}
         description={service.description}
         heroImage={service.heroImage}

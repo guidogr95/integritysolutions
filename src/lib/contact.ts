@@ -8,6 +8,8 @@ export function whatsappUrl(phone: string = DEFAULT_WHATSAPP_NUMBER, message: st
 }
 
 const quoteMessages = new Map([
+  ['integrity-report', 'Quisiera cotizar la verificación de antecedentes laborales con Integrity Report.'],
+  ['amitai-honestidad', 'Quisiera cotizar el test de honestidad laboral AMITAI® para mi empresa.'],
   ['poligrafo', 'Quisiera cotizar una prueba de polígrafo para mi empresa.'],
 ])
 

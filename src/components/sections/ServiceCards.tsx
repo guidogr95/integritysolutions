@@ -12,7 +12,12 @@ interface ServiceCardsProps {
 }
 
 function serviceLinkLabel(slug: string) {
-  return slug === 'poligrafo' ? 'Pruebas de polígrafo' : 'Conocer más'
+  switch (slug) {
+    case 'poligrafo': return 'Pruebas de polígrafo'
+    case 'integrity-report': return 'Verificar antecedentes'
+    case 'amitai-honestidad': return 'Conocer el test de honestidad'
+    default: return 'Conocer más'
+  }
 }
 
 export function ServiceCards({ heading, services }: ServiceCardsProps) {
