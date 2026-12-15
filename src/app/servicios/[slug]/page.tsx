@@ -143,7 +143,7 @@ export default async function ServicePage({ params }: PageProps) {
       )}
 
       {content && (
-        <FaqSection items={content.questions} introduction={content.introduction} />
+        <FaqSection items={content.questions} serviceIntroduction={content.introduction} />
       )}
 
       <CtaBanner data={service.ctaBanner} contactHref={contactHref} />

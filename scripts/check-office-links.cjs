@@ -71,7 +71,8 @@ test('polygraph shows the Ecuador heading, verified offices and a visible quote 
 
   const faq = main.getByRole('region', { name: 'Preguntas frecuentes' })
   assert.equal(await faq.count(), 1)
-  assert.match(await faq.textContent(), /90 y 120 minutos/)
+  await faq.locator('summary').filter({ hasText: /¿Cuánto dura/ }).click({ timeout: 3000 })
+  assert.equal(await faq.getByText(/90 y 120 minutos/).isVisible(), true)
   assert.match(await faq.textContent(), /informe confidencial/)
   const quote = main.getByRole('link', { name: 'Cotizar prueba de polígrafo', exact: true })
   assert.equal(await quote.getAttribute('href', { timeout: 1500 }), '/contacto?servicio=poligrafo')
@@ -103,7 +104,7 @@ for (const { name, width, height, isMobile } of viewports) {
     await page.goto(origin + '/servicios/poligrafo')
     const faq = page.getByRole('region', { name: 'Preguntas frecuentes' })
     await faq.getByText('¿Cuánto dura una prueba de polígrafo de preempleo?').click()
-    await faq.getByRole('button', { name: /¿Cuánto dura/, expanded: true }).waitFor()
+    assert.equal(await faq.locator('details[open]').count(), 1)
     await faq.getByText(/90 y 120 minutos/).waitFor()
     await page.getByRole('link', { name: 'Cotizar prueba de polígrafo' }).click()
     await page.waitForURL(origin + '/contacto?servicio=poligrafo')
