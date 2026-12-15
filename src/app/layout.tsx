@@ -12,6 +12,7 @@ import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { urlForImage } from '@/lib/sanity/image'
 import { ORGANIZATION_ID, SITE_NAME, SITE_ORIGIN } from '@/lib/seo'
+import { officeContactId } from '@/lib/office-contact'
 import type { SiteSettingsData } from '@/lib/sanity/types'
 
 const montserrat = Montserrat({
@@ -36,17 +37,20 @@ export const metadata: Metadata = {
 
 function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
   const name = siteSettings?.companyName || SITE_NAME
-  const offices = (siteSettings?.offices ?? []).flatMap((office) => {
+  const officeData = siteSettings?.offices ?? []
+  const offices = officeData.flatMap((office) => {
     const city = office.city?.trim()
     const streetAddress = [office.addressLine1, office.addressLine2]
       .filter((line) => line?.trim())
       .join(', ')
     if (!city || !streetAddress) return []
+    const contactId = officeContactId(office, officeData)
 
     return [{
       '@type': 'LocalBusiness',
       '@id': `${SITE_ORIGIN}/#office-${encodeURIComponent(office._key)}`,
       name: `${name} - ${city}`,
+      url: contactId ? `${SITE_ORIGIN}/contacto#${contactId}` : undefined,
       parentOrganization: { '@id': ORGANIZATION_ID },
       address: {
         '@type': 'PostalAddress',

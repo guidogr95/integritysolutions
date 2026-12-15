@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Mail, Phone } from 'lucide-react'
 import { getContactPage, getSiteSettings } from '@/lib/sanity/queries'
 import { buildPageMetadata } from '@/lib/seo'
+import { officeContactId } from '@/lib/office-contact'
 import { Container } from '@/components/ui/Container'
 import { ContactForm } from '@/components/sections/ContactForm'
 import { LocationMaps } from '@/components/sections/LocationMaps'
@@ -31,6 +32,8 @@ export default async function ContactoPage() {
     getContactPage(),
     getSiteSettings(),
   ])
+
+  const offices = siteSettings?.offices ?? []
 
   return (
     <>
@@ -102,8 +105,8 @@ export default async function ContactoPage() {
                   </div>
                 )}
 
-                {siteSettings?.offices?.map((office) => (
-                  <div key={office._key} className="flex gap-3">
+                {offices.map((office) => (
+                  <div key={office._key} id={officeContactId(office, offices)} className="flex gap-3 scroll-mt-6">
                     <Phone className="h-5 w-5 shrink-0 mt-0.5 text-[#F78F1E]" aria-hidden />
                     <div>
                       <p className="text-sm font-semibold text-[#032D51] mb-0.5">
@@ -133,7 +136,7 @@ export default async function ContactoPage() {
         </Container>
       </section>
 
-      <LocationMaps offices={siteSettings?.offices} />
+      <LocationMaps offices={offices} />
     </>
   )
 }
