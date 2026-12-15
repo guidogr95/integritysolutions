@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
-import { motion, AnimatePresence } from 'motion/react'
+import { motion } from 'motion/react'
 import { Container } from '@/components/ui/Container'
 import { FadeInSection } from '@/components/ui/Motion'
 import type { FaqItemData } from '@/lib/sanity/types'
 
 interface FaqSectionProps {
   items?: FaqItemData[]
+  introduction?: string
 }
 
 const fallbackFaqs: FaqItemData[] = [
@@ -56,7 +57,7 @@ const fallbackFaqs: FaqItemData[] = [
   },
 ]
 
-export function FaqSection({ items }: FaqSectionProps) {
+export function FaqSection({ items, introduction }: FaqSectionProps) {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const faqs = items && items.length > 0 ? items : fallbackFaqs
 
@@ -82,7 +83,7 @@ export function FaqSection({ items }: FaqSectionProps) {
                 Preguntas frecuentes
               </h2>
               <p className="text-[#6B6B6B] text-base leading-relaxed">
-                ¿Tiene dudas sobre nuestros servicios? Aquí encontrará respuestas a las preguntas más comunes que recibimos de nuestros clientes.
+                {introduction ?? '¿Tiene dudas sobre nuestros servicios? Aquí encontrará respuestas a las preguntas más comunes que recibimos de nuestros clientes.'}
               </p>
             </div>
           </FadeInSection>
@@ -118,22 +119,17 @@ export function FaqSection({ items }: FaqSectionProps) {
                       </span>
                     </button>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          key="answer"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease }}
-                          className="overflow-hidden"
-                        >
-                          <p className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
-                            {faq.answer}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    <motion.div
+                      initial={false}
+                      inert={!isOpen}
+                      animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
+                      transition={{ duration: 0.3, ease }}
+                      className="overflow-hidden"
+                    >
+                      <p className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
+                        {faq.answer}
+                      </p>
+                    </motion.div>
                   </div>
                 )
               })}

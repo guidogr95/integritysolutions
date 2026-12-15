@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { serviceContactUrl } from '@/lib/contact'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -47,10 +48,10 @@ export function PolygraphOfficeLocations({ offices = [] }: PolygraphOfficeLocati
           ))}
         </div>
         <p className="mt-8 mb-4 leading-relaxed text-[#6B6B6B]">
-          Para cotizar pruebas de preempleo, indique la ciudad, el número de personas a evaluar y las fechas previstas.
+          Para cotizar, indique la ciudad, el tipo de prueba, el número de personas y las fechas previstas.
         </p>
-        <Button href="/contacto" variant="secondary">
-          Solicitar cotización de preempleo
+        <Button href={serviceContactUrl('poligrafo')} variant="secondary">
+          Cotizar prueba de polígrafo
         </Button>
       </Container>
     </section>

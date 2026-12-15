@@ -9,12 +9,13 @@ import type { CtaBannerData } from '@/lib/sanity/types'
 interface CtaBannerProps {
   data?: CtaBannerData
   whatsappNumber?: string
+  contactHref?: string
 }
 
-export function CtaBanner({ data, whatsappNumber }: CtaBannerProps) {
+export function CtaBanner({ data, whatsappNumber, contactHref = '/contacto' }: CtaBannerProps) {
   const heading = data?.heading ?? 'Proteja su empresa antes de que ocurra el problema'
   const ctaText = data?.ctaText ?? 'Solicitar evaluación'
-  const ctaHref = data?.ctaHref ?? '/contacto'
+  const ctaHref = data?.ctaHref && data.ctaHref !== '/contacto' ? data.ctaHref : contactHref
   const waHref = whatsappNumber ? whatsappUrl(whatsappNumber) : null
 
   const renderHeading = () => {

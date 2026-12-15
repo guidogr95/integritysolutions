@@ -6,3 +6,15 @@ export function whatsappUrl(phone: string = DEFAULT_WHATSAPP_NUMBER, message: st
   if (!number) throw new Error('WhatsApp requires a phone number')
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }
+
+const quoteMessages = new Map([
+  ['poligrafo', 'Quisiera cotizar una prueba de polígrafo para mi empresa.'],
+])
+
+export function quoteMessage(slug: string | null) {
+  return slug ? quoteMessages.get(slug) : undefined
+}
+
+export function serviceContactUrl(slug: string) {
+  return quoteMessage(slug) ? `/contacto?servicio=${encodeURIComponent(slug)}` : '/contacto'
+}

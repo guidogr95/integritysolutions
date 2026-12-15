@@ -69,10 +69,14 @@ test('polygraph shows the Ecuador heading, verified offices and a visible quote 
     assert.equal(await link.getAttribute('href', { timeout: 1500 }), '/contacto' + hash)
   }
 
-  const quote = main.getByRole('link', { name: 'Solicitar cotización de preempleo', exact: true })
-  assert.equal(await quote.getAttribute('href', { timeout: 1500 }), '/contacto')
+  const faq = main.getByRole('region', { name: 'Preguntas frecuentes' })
+  assert.equal(await faq.count(), 1)
+  assert.match(await faq.textContent(), /90 y 120 minutos/)
+  assert.match(await faq.textContent(), /informe confidencial/)
+  const quote = main.getByRole('link', { name: 'Cotizar prueba de polígrafo', exact: true })
+  assert.equal(await quote.getAttribute('href', { timeout: 1500 }), '/contacto?servicio=poligrafo')
   await quote.click({ timeout: 5000 })
-  assert.equal(page.url(), origin + '/contacto')
+  assert.equal(page.url(), origin + '/contacto?servicio=poligrafo')
   assert.equal(await page.getByRole('heading', { level: 2, name: 'Envíanos un mensaje' }).count(), 1)
 
   await page.goto(origin + '/servicios/integrity-report')
@@ -81,6 +85,37 @@ test('polygraph shows the Ecuador heading, verified offices and a visible quote 
 })
 
 for (const { name, width, height, isMobile } of viewports) {
+  test(`${name}: service answers, map selection and editable quote`, async (t) => {
+    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
+    t.after(() => browser.close())
+    const page = await browser.newPage({ viewport: { width, height }, isMobile, hasTouch: isMobile })
+    page.setDefaultTimeout(7000)
+    for (const { city, hash } of offices) {
+      await page.goto(origin + '/servicios/poligrafo')
+      await page.getByRole('link', { name: 'Ver oficina de ' + city }).click()
+      await page.waitForURL(origin + '/contacto' + hash)
+      await page.getByRole('tab', { name: city, selected: true }).waitFor()
+      assert.equal(await page.getByRole('tabpanel').getByRole('heading').innerText(), city)
+      await page.locator('iframe[title="Mapa oficina ' + city + '"]').waitFor({ state: 'attached' })
+    }
+    await page.locator('footer').getByRole('link', { name: 'Quito', exact: true }).click()
+    await page.getByRole('tab', { name: 'Quito', selected: true }).waitFor()
+    await page.goto(origin + '/servicios/poligrafo')
+    const faq = page.getByRole('region', { name: 'Preguntas frecuentes' })
+    await faq.getByText('¿Cuánto dura una prueba de polígrafo de preempleo?').click()
+    await faq.getByRole('button', { name: /¿Cuánto dura/, expanded: true }).waitFor()
+    await faq.getByText(/90 y 120 minutos/).waitFor()
+    await page.getByRole('link', { name: 'Cotizar prueba de polígrafo' }).click()
+    await page.waitForURL(origin + '/contacto?servicio=poligrafo')
+    await page.waitForFunction(() => document.querySelector('#subject')?.value === 'Cotización')
+    assert.match(await page.locator('#message').inputValue(), /prueba de polígrafo/)
+    await page.locator('#message').fill('Consulta de ejemplo')
+    assert.equal(await page.locator('#message').inputValue(), 'Consulta de ejemplo')
+    await page.goto(origin + '/contacto?servicio=desconocido')
+    assert.equal(await page.locator('#message').inputValue(), '')
+    assert.equal(await page.locator('#subject').inputValue(), '')
+  })
+
   test(`${name}: footer links open both office details`, async (t) => {
     const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
     t.after(() => browser.close())

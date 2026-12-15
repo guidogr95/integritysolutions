@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { officeContactId } from '@/lib/office-contact'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { cn } from '@/lib/utils'
@@ -13,9 +14,21 @@ interface LocationMapsProps {
 export function LocationMaps({ offices }: LocationMapsProps) {
   const [activeTab, setActiveTab] = useState(0)
 
+  useEffect(() => {
+    if (!offices) return
+    const selectOffice = () => {
+      const hash = window.location.hash.slice(1)
+      const index = offices.findIndex((office) => officeContactId(office, offices) === hash)
+      if (index >= 0) setActiveTab(index)
+    }
+    selectOffice()
+    window.addEventListener('hashchange', selectOffice)
+    return () => window.removeEventListener('hashchange', selectOffice)
+  }, [offices])
+
   if (!offices || offices.length === 0) return null
 
-  const activeOffice = offices[activeTab]
+  const activeOffice = offices[activeTab] ?? offices[0]
 
   return (
     <section aria-label="Ubicaciones" className="py-20 lg:py-28 bg-[#F8F8F8] overflow-x-hidden">

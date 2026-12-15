@@ -8,6 +8,9 @@ import { ServiceHero } from '@/components/service/ServiceHero'
 import { PolygraphOfficeLocations } from '@/components/service/PolygraphOfficeLocations'
 import { BenefitsList } from '@/components/service/BenefitsList'
 import { TrainingPrograms } from '@/components/service/TrainingPrograms'
+import { FaqSection } from '@/components/sections/FaqSection'
+import { serviceContent } from '@/lib/service-content'
+import { serviceContactUrl } from '@/lib/contact'
 import { CtaBanner } from '@/components/sections/CtaBanner'
 
 interface PageProps {
@@ -34,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const cmsTitle = seo?.metaTitle?.trim()
   const title = slug === 'poligrafo' && (!cmsTitle ||
     cmsTitle === 'Polígrafo Quito y Guayaquil — Certificado APA | Integrity Solutions')
-    ? 'Pruebas poligráficas en Quito y Guayaquil'
+    ? 'Prueba de polígrafo en Quito y Guayaquil'
     : cmsTitle || service.title
 
   return buildPageMetadata({
@@ -58,7 +61,9 @@ export default async function ServicePage({ params }: PageProps) {
 
   if (!service) notFound()
 
-  const heading = isPolygraph ? 'Pruebas poligráficas en Ecuador' : service.title
+  const content = serviceContent(slug)
+  const heading = content?.heading ?? service.title
+  const contactHref = serviceContactUrl(slug)
   const hasTrainingPrograms =
     service.trainingPrograms && service.trainingPrograms.length > 0
 
@@ -119,6 +124,7 @@ export default async function ServicePage({ params }: PageProps) {
 
       <ServiceHero
         title={heading}
+        contactHref={contactHref}
         description={service.description}
         heroImage={service.heroImage}
       />
@@ -136,7 +142,11 @@ export default async function ServicePage({ params }: PageProps) {
         <TrainingPrograms programs={service.trainingPrograms!} />
       )}
 
-      <CtaBanner data={service.ctaBanner} />
+      {content && (
+        <FaqSection items={content.questions} introduction={content.introduction} />
+      )}
+
+      <CtaBanner data={service.ctaBanner} contactHref={contactHref} />
     </>
   )
 }
