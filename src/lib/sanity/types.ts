@@ -130,11 +130,12 @@ export interface FaqItemData {
 export interface SiteSettingsData {
   _id: string
   _type: 'siteSettings'
-  logo: SanityImageAsset
+  logo?: SanityImageAsset
   favicon?: SanityImageAsset
   companyName: string
   companyFoundedYear?: number
   email?: string
+  emails?: string[]
   whatsappNumber?: string
   offices?: OfficeLocationData[]
   socialLinks?: SocialLinkData[]

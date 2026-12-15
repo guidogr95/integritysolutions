@@ -91,17 +91,16 @@ export default async function ContactoPage() {
               </h2>
 
               <div className="space-y-6">
-                {siteSettings?.email && (
+                {siteSettings?.emails && siteSettings.emails.length > 0 && (
                   <div className="flex gap-3">
                     <Mail className="h-5 w-5 shrink-0 mt-0.5 text-[#F78F1E]" aria-hidden />
                     <div>
                       <p className="text-sm font-semibold text-[#032D51] mb-0.5">Email</p>
-                      <a
-                        href={`mailto:${siteSettings.email}`}
-                        className="text-sm text-[#747474] hover:text-[#F78F1E] transition-colors"
-                      >
-                        {siteSettings.email}
-                      </a>
+                      {siteSettings.emails.map((email) => (
+                        <a key={email} href={`mailto:${email}`} className="block text-sm text-[#747474] hover:text-[#F78F1E] transition-colors">
+                          {email}
+                        </a>
+                      ))}
                     </div>
                   </div>
                 )}

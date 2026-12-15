@@ -41,6 +41,13 @@ export default defineType({
       initialValue: 'vguevara@integritysolutions.ec',
     }),
     defineField({
+      name: 'emails',
+      title: 'Emails adicionales',
+      type: 'array',
+      of: [{ type: 'string', validation: (Rule) => Rule.email() }],
+      description: 'Se muestran junto al email existente.',
+    }),
+    defineField({
       name: 'whatsappNumber',
       title: 'Número de WhatsApp',
       type: 'string',

@@ -1,5 +1,7 @@
 'use client'
 
+import { whatsappUrl } from '@/lib/contact'
+
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -25,8 +27,7 @@ export function WhatsAppButton({ phoneNumber }: WhatsAppButtonProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [isContactPage])
 
-  const number = phoneNumber ?? '593995527670'
-  const waHref = `https://wa.me/${number}?text=Hola%2C%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20sobre%20sus%20servicios.`
+  const waHref = whatsappUrl(phoneNumber)
 
   if (isContactPage) return null
 
