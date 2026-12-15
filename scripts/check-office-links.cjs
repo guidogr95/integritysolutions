@@ -41,6 +41,45 @@ test('office links and JSON-LD resolve to server-rendered contact details', asyn
   }
 })
 
+test('polygraph shows the Ecuador heading, verified offices and a visible quote route', async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ javaScriptEnabled: false })
+
+  const response = await page.goto(origin + '/servicios/poligrafo')
+  assert.equal(response?.status(), 200)
+  const main = page.locator('main')
+  const heading = main.getByRole('heading', { level: 1 })
+  assert.equal(await heading.count(), 1)
+  assert.equal(await heading.textContent(), 'Pruebas poligráficas en Ecuador')
+
+  const schemas = await page.locator('script[type="application/ld+json"]').allTextContents()
+  const graph = schemas.map((schema) => JSON.parse(schema)).find((schema) => Array.isArray(schema['@graph']))?.['@graph']
+  assert.ok(graph, 'expected the corporate graph')
+
+  for (const { city, hash } of offices) {
+    const cityHeading = page.getByRole('heading', { level: 2, name: `Pruebas poligráficas en ${city}`, exact: true })
+    const office = main.getByRole('article').filter({ has: cityHeading })
+    assert.equal(await office.count(), 1)
+    const business = graph.find((node) => node['@type'] === 'LocalBusiness' && node.address?.addressLocality === city)
+    assert.ok(business, `expected a verified office for ${city}`)
+    const address = await office.locator('address').innerText({ timeout: 1500 })
+    assert.equal(address.replace(/\s*\n\s*/g, ', '), business.address.streetAddress)
+    const link = office.getByRole('link', { name: `Ver oficina de ${city}`, exact: true })
+    assert.equal(await link.getAttribute('href', { timeout: 1500 }), '/contacto' + hash)
+  }
+
+  const quote = main.getByRole('link', { name: 'Solicitar cotización de preempleo', exact: true })
+  assert.equal(await quote.getAttribute('href', { timeout: 1500 }), '/contacto')
+  await quote.click({ timeout: 5000 })
+  assert.equal(page.url(), origin + '/contacto')
+  assert.equal(await page.getByRole('heading', { level: 2, name: 'Envíanos un mensaje' }).count(), 1)
+
+  await page.goto(origin + '/servicios/integrity-report')
+  assert.equal(await page.getByRole('heading', { level: 1, name: 'Integrity Report', exact: true }).count(), 1)
+  assert.equal(await page.getByRole('heading', { level: 2, name: /^Pruebas poligráficas en/ }).count(), 0)
+})
+
 for (const { name, width, height, isMobile } of viewports) {
   test(`${name}: footer links open both office details`, async (t) => {
     const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })

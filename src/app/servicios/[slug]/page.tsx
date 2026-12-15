@@ -5,6 +5,7 @@ import { buildPageMetadata, ORGANIZATION_ID, servicePath, SITE_ORIGIN } from '@/
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { ServiceHero } from '@/components/service/ServiceHero'
+import { PolygraphOfficeLocations } from '@/components/service/PolygraphOfficeLocations'
 import { BenefitsList } from '@/components/service/BenefitsList'
 import { TrainingPrograms } from '@/components/service/TrainingPrograms'
 import { CtaBanner } from '@/components/sections/CtaBanner'
@@ -49,10 +50,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServicePage({ params }: PageProps) {
   const { slug } = await params
-  const service = await getService(slug)
+  const isPolygraph = slug === 'poligrafo'
+  const [service, siteSettings] = await Promise.all([
+    getService(slug),
+    isPolygraph ? getSiteSettings() : null,
+  ])
 
   if (!service) notFound()
 
+  const heading = isPolygraph ? 'Pruebas poligráficas en Ecuador' : service.title
   const hasTrainingPrograms =
     service.trainingPrograms && service.trainingPrograms.length > 0
 
@@ -88,7 +94,7 @@ export default async function ServicePage({ params }: PageProps) {
   const serviceJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: service.title,
+    name: heading,
     description: service.description ?? undefined,
     '@id': `${serviceUrl}#service`,
     url: serviceUrl,
@@ -112,10 +118,12 @@ export default async function ServicePage({ params }: PageProps) {
       />
 
       <ServiceHero
-        title={service.title}
+        title={heading}
         description={service.description}
         heroImage={service.heroImage}
       />
+
+      {isPolygraph && <PolygraphOfficeLocations offices={siteSettings?.offices} />}
 
       {service.benefits && service.benefits.length > 0 && (
         <BenefitsList
