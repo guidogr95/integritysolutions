@@ -6,7 +6,7 @@ Rama local `feat/seo-technical-foundation`. Base de comparación `9b7d766` de `m
 
 | Comprobación | Base y producción observada | Rama local |
 | --- | --- | --- |
-| Inicio | Título truncado, descripción antigua sin foco por sede y tarjeta sin imagen. | «Pruebas poligráficas en Ecuador \| Integrity Solutions» y descripción de servicios corporativos en Ecuador y ambas sedes. OG/Twitter con la misma imagen de marca. |
+| Inicio | Título truncado, descripción antigua sin foco por sede y tarjeta sin imagen. | «Evaluación de integridad en Ecuador \| Integrity Solutions» y descripción de servicios corporativos en Ecuador y ambas sedes. OG/Twitter con la misma imagen de marca. |
 | Contacto y tres fichas | La marca se repetía en varios títulos. Había diferencias entre tarjetas y el estado de AMITAI en el dominio público y en el build base. | Cinco títulos únicos en la muestra, una mención de marca por título, una descripción y canonical por página. Metadatos OG/Twitter coherentes. |
 | Sitemap | Cinco destinos con un único timestamp de generación. | Cinco canonicals activos y fechas reales de sus documentos. Se comprobaron las exclusiones `noIndex` con datos sintéticos. |
 | 404 y entradas históricas | Cinco URLs históricas con equivalente vigente devolvían 404. Las 404 heredaban el canonical de Inicio. | Cinco redirecciones 308 a páginas 200. Las URL desconocidas y las de Seguridad Vial devuelven 404 sin canonical de Inicio. |

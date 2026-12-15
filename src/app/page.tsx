@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // The current CMS title was saved with its last word truncated.
   const title = cmsTitle && cmsTitle !== 'Integrity Solutions | Evaluación de Integridad de Talento H'
     ? cmsTitle
-    : 'Pruebas poligráficas en Ecuador'
+    : 'Evaluación de integridad en Ecuador'
 
   const cmsDescription = seo?.metaDescription?.trim()
   const description = cmsDescription &&

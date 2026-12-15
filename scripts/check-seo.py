@@ -95,6 +95,8 @@ def run_checks(origin, preview):
         assert page.heading_count == 1, path
         title = page.data["title"].strip()
         assert title and title not in titles, (path, title)
+        if path == "/":
+            assert not re.search(r"\bTalento H\b", title), title
         titles.add(title)
         canonical = SITE + path
         assert page.tags["canonical"] == page.tags["og:url"], path
@@ -137,14 +139,15 @@ def run_checks(origin, preview):
     status, _, body = get(origin, "/robots.txt")
     assert status == 200 and f"Sitemap: {SITE}/sitemap.xml" in body.decode()
     assert not re.search(rb"(?im)^disallow:\s*/\s*$", body)
-    assert b"Disallow: /studio/" in body and b"Disallow: /api/" in body
+    assert b"Disallow: /api/" in body and not re.search(rb"(?im)^disallow:\s*/studio", body)
 
     status, _, verification = get(origin, "/" + GOOGLE_FILE)
     original = Path(__file__).resolve().parents[1] / "public" / GOOGLE_FILE
     assert status == 200 and verification == original.read_bytes()
 
-    status, headers, _ = get(origin, "/studio")
-    assert status == 200 and "noindex" in ", ".join(headers.get_all("X-Robots-Tag", [])).lower()
+    for path in ("/studio", "/studio/structure"):
+        status, headers, _ = get(origin, path)
+        assert status == 200 and "noindex" in ", ".join(headers.get_all("X-Robots-Tag", [])).lower(), path
     status, _, body = get(origin, "/servicios/no-existe-seo")
     assert status == 404 and "canonical" not in Page(body).tags
     print("Sitemap, robots.txt, Google file, Studio and missing service verified")

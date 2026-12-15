@@ -58,6 +58,10 @@ function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
     }]
   })
 
+  const socialProfiles = siteSettings?.socialLinks
+    ?.filter((link) => link.platform.toLowerCase() !== 'whatsapp')
+    .map((link) => link.url)
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -70,7 +74,7 @@ function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
           ? urlForImage(siteSettings.logo).width(600).url()
           : undefined,
         email: siteSettings?.email || undefined,
-        sameAs: siteSettings?.socialLinks?.length ? siteSettings.socialLinks.map((link) => link.url) : undefined,
+        sameAs: socialProfiles?.length ? socialProfiles : undefined,
         location: offices.length ? offices.map((office) => ({ '@id': office['@id'] })) : undefined,
       },
       ...offices,
