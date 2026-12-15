@@ -115,7 +115,7 @@ const documents = [
         _type: 'socialLink',
         _key: 'linkedin',
         platform: 'LinkedIn',
-        url: 'https://www.linkedin.com/company/integrity-solutions-ec/',
+        url: 'https://www.linkedin.com/company/integritysolutions-ec/',
       },
     ],
     reportsAccessUrl: 'https://1drv.ms/u/s!Ai5jre2Bpevggd8OGVjEs7Eawx_JHg?e=44gcpJ',

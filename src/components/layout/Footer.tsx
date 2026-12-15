@@ -108,15 +108,16 @@ export function Footer({ siteSettings }: FooterProps) {
                   ))}
                 </div>
               ))}
-              {siteSettings?.email && (
+              {siteSettings?.emails?.map((email) => (
                 <a
-                  href={`mailto:${siteSettings.email}`}
-                  className="inline-flex items-center gap-2 text-white/45 text-sm hover:text-[#F78F1E] transition-colors"
+                  key={email}
+                  href={`mailto:${email}`}
+                  className="flex items-center gap-2 text-white/45 text-sm hover:text-[#F78F1E] transition-colors"
                 >
                   <Mail className="h-4 w-4" aria-hidden />
-                  {siteSettings.email}
+                  {email}
                 </a>
-              )}
+              ))}
             </div>
           </div>
         </div>
