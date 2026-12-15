@@ -59,8 +59,9 @@ function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
   })
 
   const socialProfiles = siteSettings?.socialLinks
-    ?.filter((link) => link.platform.toLowerCase() !== 'whatsapp')
-    .map((link) => link.url)
+    ?.filter((link) => link.platform?.trim().toLowerCase() !== 'whatsapp')
+    .map((link) => link.url?.trim())
+    .filter((url) => url && url !== 'https://www.linkedin.com/company/integrity-solutions-ec/')
 
   return {
     '@context': 'https://schema.org',

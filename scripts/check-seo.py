@@ -112,6 +112,10 @@ def run_checks(origin, preview):
 
         graph = next(item["@graph"] for item in page.structured_data if "@graph" in item)
         organization = next(item for item in graph if item["@type"] == "Organization")
+        for profile in organization.get("sameAs", []):
+            domain = urlsplit(profile).hostname
+            assert domain and domain != "wa.me" and not domain.endswith("whatsapp.com"), profile
+            assert profile != "https://www.linkedin.com/company/integrity-solutions-ec/", profile
         offices = [item for item in graph if item["@type"] == "LocalBusiness"]
         assert len(offices) >= 2 and all(office["parentOrganization"]["@id"] == organization["@id"] for office in offices), path
         if path.startswith("/servicios/"):

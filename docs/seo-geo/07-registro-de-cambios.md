@@ -12,7 +12,7 @@ Rama local `feat/seo-technical-foundation`. Base de comparación `9b7d766` de `m
 | 404 y entradas históricas | Cinco URLs históricas con equivalente vigente devolvían 404. Las 404 heredaban el canonical de Inicio. | Cinco redirecciones 308 a páginas 200. Las URL desconocidas y las de Seguridad Vial devuelven 404 sin canonical de Inicio. |
 | Verificación de Google | Etiqueta presente y archivo de verificación HTTP 404. | Etiqueta presente y archivo 200 con contenido idéntico al de Git en la revisión base. |
 | Entidades | `ProfessionalService` con dos direcciones, logo 404 y proveedor independiente en cada ficha. | `Organization`, dos `LocalBusiness`, `Service` con proveedor por ID y `BreadcrumbList` en las tres fichas. |
-| Studio y robots | Studio 200 con canonical heredado de Inicio. | Studio conserva 200, sin ese canonical y con `X-Robots-Tag: noindex, nofollow`. `robots.txt` conserva reglas y contenido byte por byte. |
+| Studio y robots | Studio 200 con canonical heredado de Inicio. | Studio conserva 200, sin ese canonical y con `X-Robots-Tag: noindex, nofollow`. Robots permite leer el `noindex` de Studio y mantiene el bloqueo de `/api/`. |
 
 ## Archivos
 
@@ -58,5 +58,6 @@ Auditorías de contraste y tamaño de los objetivos marcadas en ambos estados. L
 - Se mantuvo la versión de ESLint del repo. Se podrá retirar la adaptación cuando los plugins bloqueados ofrezcan soporte directo para su API. [Adaptador oficial de ESLint](https://eslint.org/blog/2024/05/eslint-compatibility-utilities/)
 - Se usó el catálogo publicado y la información de Contacto para el grafo. Las omisiones de horarios, direcciones adicionales, certificaciones y valoraciones siguen los datos verificables disponibles.
 - El sitemap usa el documento principal y cache con revalidación diaria. Las ediciones del encabezado/pie compartidos quedan fuera de su `lastmod`. Comprobar invalidación ante una edición real en un entorno de prueba antes de prometer propagación inmediata.
-- La política de robots se conservó. `/studio` puede comunicar su cabecera noindex. Un robot que respeta la exclusión de `/studio/` no verá la cabecera de una subruta bloqueada. Si Search Console lista una subruta, revisar su retirada con el administrador.
+- El encabezado `noindex` de Studio se comprueba en `/studio` y `/studio/structure`. El rastreo permite leer esa directiva. El acceso a la edición sigue sujeto a la autenticación de Sanity.
+- El grafo omite WhatsApp y el enlace anterior de LinkedIn en `sameAs`. El PR #22 aporta el perfil corregido al origen de datos.
 - Se conservaron código visible, CSS, fotos, navegación, animaciones, formularios y textos comerciales. Los cambios visibles en buscadores o al compartir enlaces son los metadatos previstos por el encargo.
