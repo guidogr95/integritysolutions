@@ -56,13 +56,18 @@ for (const { name, width, height, isMobile } of viewports) {
       await page.goto(origin + '/', { waitUntil: 'domcontentloaded' })
       await page.locator('footer').getByRole('link', { name: city, exact: true }).click({ timeout: 5000 })
       await page.waitForURL(origin + '/contacto' + hash, { timeout: 5000 })
-      await page.waitForFunction((selector) => {
-        const target = document.querySelector(selector)
-        const header = document.querySelector('header')
-        if (!target || !header) return false
-        const { top, bottom } = target.getBoundingClientRect()
-        return top >= header.getBoundingClientRect().bottom - 1 && bottom <= window.innerHeight
-      }, hash, { timeout: 7000 })
+      try {
+        await page.waitForFunction((selector) => {
+          const target = document.querySelector(selector)
+          const header = document.querySelector('header')
+          if (!target || !header) return false
+          const { top, bottom } = target.getBoundingClientRect()
+          return top >= header.getBoundingClientRect().bottom - 1 && bottom <= window.innerHeight
+        }, hash, { timeout: 7000 })
+      } catch (error) {
+        const bounds = await page.locator(hash).boundingBox({ timeout: 1000 })
+        throw new Error(`${city} did not scroll into view: ${JSON.stringify(bounds)}`, { cause: error })
+      }
     }
   })
 }

@@ -106,7 +106,7 @@ export default async function ContactoPage() {
                 )}
 
                 {offices.map((office) => (
-                  <div key={office._key} id={officeContactId(office, offices)} className="flex gap-3">
+                  <div key={office._key} id={officeContactId(office, offices)} className="flex gap-3 scroll-mt-6">
                     <Phone className="h-5 w-5 shrink-0 mt-0.5 text-[#F78F1E]" aria-hidden />
                     <div>
                       <p className="text-sm font-semibold text-[#032D51] mb-0.5">
