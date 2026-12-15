@@ -25,6 +25,10 @@ const socialIconMap: Record<SocialPlatform, React.ReactNode> = {
 export function Footer({ siteSettings }: FooterProps) {
   const currentYear = new Date().getFullYear()
   const offices = siteSettings?.offices ?? []
+  const contactLocations = offices.map((office) => ({
+    office,
+    contactId: officeContactId(office, offices),
+  }))
 
   return (
     <footer className="bg-[#032D51]">
@@ -82,32 +86,28 @@ export function Footer({ siteSettings }: FooterProps) {
               Contacto
             </p>
             <div className="space-y-4">
-              {offices.map((office) => {
-                const contactId = officeContactId(office, offices)
-
-                return (
-                  <div key={office._key} className="text-sm leading-relaxed">
-                    {contactId ? (
-                      <Link href={`/contacto#${contactId}`} className="block font-semibold text-white/80 mb-1">
-                        {office.city}
-                      </Link>
-                    ) : (
-                      <p className="font-semibold text-white/80 mb-1">{office.city}</p>
-                    )}
-                    {office.addressLine1 && <p className="text-white/45">{office.addressLine1}</p>}
-                    {office.addressLine2 && <p className="text-white/45">{office.addressLine2}</p>}
-                    {office.phones?.map((phone) => (
-                      <a
-                        key={phone}
-                        href={`tel:${phone.replace(/\s/g, '')}`}
-                        className="block text-white/45 hover:text-[#F78F1E] transition-colors"
-                      >
-                        {phone}
-                      </a>
-                    ))}
-                  </div>
-                )
-              })}
+              {contactLocations.map(({ office, contactId }) => (
+                <div key={office._key} className="text-sm leading-relaxed">
+                  {contactId ? (
+                    <Link href={`/contacto#${contactId}`} className="block font-semibold text-white/80 mb-1">
+                      {office.city}
+                    </Link>
+                  ) : (
+                    <p className="font-semibold text-white/80 mb-1">{office.city}</p>
+                  )}
+                  {office.addressLine1 && <p className="text-white/45">{office.addressLine1}</p>}
+                  {office.addressLine2 && <p className="text-white/45">{office.addressLine2}</p>}
+                  {office.phones?.map((phone) => (
+                    <a
+                      key={phone}
+                      href={`tel:${phone.replace(/\s/g, '')}`}
+                      className="block text-white/45 hover:text-[#F78F1E] transition-colors"
+                    >
+                      {phone}
+                    </a>
+                  ))}
+                </div>
+              ))}
               {siteSettings?.email && (
                 <a
                   href={`mailto:${siteSettings.email}`}
