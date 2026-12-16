@@ -79,10 +79,40 @@ test('polygraph shows the Ecuador heading, verified offices and a visible quote 
   await quote.click({ timeout: 5000 })
   assert.equal(page.url(), origin + '/contacto?servicio=poligrafo')
   assert.equal(await page.getByRole('heading', { level: 2, name: 'Envíanos un mensaje' }).count(), 1)
+})
 
-  await page.goto(origin + '/servicios/integrity-report')
-  assert.equal(await page.getByRole('heading', { level: 1, name: 'Integrity Report', exact: true }).count(), 1)
-  assert.equal(await page.getByRole('heading', { level: 2, name: /^Pruebas poligráficas en/ }).count(), 0)
+test('business service pages answer their own questions and retain their quote context', async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 844 }, isMobile: true })
+  page.setDefaultTimeout(7000)
+  for (const [slug, heading, label, duration, message] of [
+    ['integrity-report', 'Verificación de antecedentes laborales en Ecuador', 'Verificación de antecedentes', /3 a 5 días hábiles/, /antecedentes laborales/],
+    ['amitai-honestidad', 'AMITAI® Honestidad para selección de personal', 'Test de integridad laboral', /45 minutos/, /AMITAI/],
+  ]) {
+    await page.goto(origin + '/')
+    const url = '/servicios/' + slug
+    const link = page.locator('main').getByRole('link', { name: label, exact: true })
+    assert.equal(await link.getAttribute('href'), url)
+    await link.click()
+    await page.waitForURL(origin + url)
+    const title = page.locator('main h1')
+    assert.equal(await title.innerText(), heading)
+    await page.evaluate(() => document.fonts.ready)
+    assert.ok(await title.evaluate((element) => element.scrollWidth <= element.clientWidth), heading)
+    const schemas = await page.locator('script[type="application/ld+json"]').allTextContents()
+    const service = schemas.map((json) => JSON.parse(json)).find((item) => item['@type'] === 'Service')
+    assert.equal(service.name, heading)
+    assert.equal(await page.locator('main address').count(), 0)
+    const faq = page.getByRole('region', { name: 'Preguntas frecuentes' })
+    const item = faq.locator('details').filter({ hasText: duration })
+    await item.locator('summary').click()
+    await item.getByText(duration).waitFor()
+    await page.locator('main').getByRole('link', { name: 'Solicitar información' }).click()
+    await page.waitForURL(origin + '/contacto?servicio=' + slug)
+    await page.waitForFunction(() => document.querySelector('#subject')?.value === 'Cotización')
+    assert.match(await page.locator('#message').inputValue(), message)
+  }
 })
 
 for (const { name, width, height, isMobile } of viewports) {
