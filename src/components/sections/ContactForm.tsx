@@ -1,8 +1,9 @@
 'use client'
 
-import { whatsappUrl } from '@/lib/contact'
+import { quoteMessage, whatsappUrl } from '@/lib/contact'
 
-import { useActionState } from 'react'
+import { Suspense, useActionState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useFormStatus } from 'react-dom'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
@@ -25,11 +26,26 @@ function SubmitButton() {
   )
 }
 
-export function ContactForm({
+export function ContactForm(props: ContactFormProps) {
+  // Keep the generic form available in the static HTML before hydration.
+  return (
+    <Suspense fallback={<FormFields {...props} />}>
+      <ServiceContactForm {...props} />
+    </Suspense>
+  )
+}
+
+function ServiceContactForm(props: ContactFormProps) {
+  const message = quoteMessage(useSearchParams().get('servicio'))
+  return <FormFields key={message} {...props} initialMessage={message} />
+}
+
+function FormFields({
+  initialMessage,
   subjectOptions = ['Cotización', 'Información general'],
   whatsappNumber,
   whatsappCtaText,
-}: ContactFormProps) {
+}: ContactFormProps & { initialMessage?: string }) {
   const ctaLabel = whatsappCtaText || 'Contacto WhatsApp'
   const [state, formAction] = useActionState(submitContactForm, initialState)
 
@@ -136,7 +152,7 @@ export function ContactForm({
               'block w-full rounded-[6px] border px-4 py-3 text-sm text-[#3F3F3F] focus:outline-none focus:ring-2 focus:ring-[#F78F1E] focus:border-transparent transition bg-white',
               fieldError('subject') ? 'border-red-400' : 'border-[#DFDFDF]',
             )}
-            defaultValue=""
+            defaultValue={initialMessage && subjectOptions.includes('Cotización') ? 'Cotización' : ''}
           >
             <option value="" disabled>
               Seleccionar tema
@@ -164,6 +180,7 @@ export function ContactForm({
             name="message"
             required
             rows={5}
+            defaultValue={initialMessage}
             aria-describedby={fieldError('message') ? 'message-error' : undefined}
             className={cn(
               'block w-full rounded-[6px] border px-4 py-3 text-sm text-[#3F3F3F] placeholder:text-[#A6A6A6] focus:outline-none focus:ring-2 focus:ring-[#F78F1E] focus:border-transparent transition resize-y',
@@ -183,7 +200,7 @@ export function ContactForm({
 
           {whatsappNumber && (
             <a
-              href={whatsappUrl(whatsappNumber)}
+              href={whatsappUrl(whatsappNumber, initialMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-4 rounded-[6px] text-lg font-semibold font-heading tracking-wide text-white transition-opacity duration-200 hover:opacity-90"

@@ -5,8 +5,12 @@ import { buildPageMetadata, ORGANIZATION_ID, servicePath, SITE_ORIGIN } from '@/
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { ServiceHero } from '@/components/service/ServiceHero'
+import { PolygraphOfficeLocations } from '@/components/service/PolygraphOfficeLocations'
 import { BenefitsList } from '@/components/service/BenefitsList'
 import { TrainingPrograms } from '@/components/service/TrainingPrograms'
+import { FaqSection } from '@/components/sections/FaqSection'
+import { serviceContent } from '@/lib/service-content'
+import { serviceContactUrl } from '@/lib/contact'
 import { CtaBanner } from '@/components/sections/CtaBanner'
 
 interface PageProps {
@@ -31,9 +35,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const seo = service.seo
   const cmsTitle = seo?.metaTitle?.trim()
-  const title = slug === 'poligrafo' && (!cmsTitle ||
-    cmsTitle === 'Polígrafo Quito y Guayaquil — Certificado APA | Integrity Solutions')
-    ? 'Pruebas poligráficas en Quito y Guayaquil'
+  const content = serviceContent(slug)
+  // Only replace the audited titles. Subsequent editorial changes in Sanity take precedence.
+  const title = content && (!cmsTitle || cmsTitle === content.previousTitle)
+    ? content.searchTitle
     : cmsTitle || service.title
 
   return buildPageMetadata({
@@ -49,10 +54,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServicePage({ params }: PageProps) {
   const { slug } = await params
-  const service = await getService(slug)
+  const isPolygraph = slug === 'poligrafo'
+  const [service, siteSettings] = await Promise.all([
+    getService(slug),
+    isPolygraph ? getSiteSettings() : null,
+  ])
 
   if (!service) notFound()
 
+  const content = serviceContent(slug)
+  const heading = content?.heading ?? service.title
+  const contactHref = serviceContactUrl(slug)
   const hasTrainingPrograms =
     service.trainingPrograms && service.trainingPrograms.length > 0
 
@@ -88,7 +100,7 @@ export default async function ServicePage({ params }: PageProps) {
   const serviceJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: service.title,
+    name: heading,
     description: service.description ?? undefined,
     '@id': `${serviceUrl}#service`,
     url: serviceUrl,
@@ -112,10 +124,14 @@ export default async function ServicePage({ params }: PageProps) {
       />
 
       <ServiceHero
-        title={service.title}
+        title={heading}
+        headingClassName={slug === 'integrity-report' ? 'max-[384px]:text-[12.5vw]' : undefined}
+        contactHref={contactHref}
         description={service.description}
         heroImage={service.heroImage}
       />
+
+      {isPolygraph && <PolygraphOfficeLocations offices={siteSettings?.offices} />}
 
       {service.benefits && service.benefits.length > 0 && (
         <BenefitsList
@@ -128,7 +144,11 @@ export default async function ServicePage({ params }: PageProps) {
         <TrainingPrograms programs={service.trainingPrograms!} />
       )}
 
-      <CtaBanner data={service.ctaBanner} />
+      {content && (
+        <FaqSection items={content.questions} serviceIntroduction={content.introduction} />
+      )}
+
+      <CtaBanner data={service.ctaBanner} contactHref={contactHref} />
     </>
   )
 }

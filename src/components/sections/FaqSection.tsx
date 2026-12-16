@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
-import { motion, AnimatePresence } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Container } from '@/components/ui/Container'
 import { FadeInSection } from '@/components/ui/Motion'
 import type { FaqItemData } from '@/lib/sanity/types'
 
 interface FaqSectionProps {
   items?: FaqItemData[]
+  serviceIntroduction?: string
 }
 
 const fallbackFaqs: FaqItemData[] = [
@@ -56,8 +57,13 @@ const fallbackFaqs: FaqItemData[] = [
   },
 ]
 
-export function FaqSection({ items }: FaqSectionProps) {
+function StaticColumn({ className, children }: React.ComponentProps<typeof FadeInSection>) {
+  return <div className={className}>{children}</div>
+}
+
+export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
   const [openKey, setOpenKey] = useState<string | null>(null)
+  const Column = serviceIntroduction ? StaticColumn : FadeInSection
   const faqs = items && items.length > 0 ? items : fallbackFaqs
 
   const ease = [0.22, 1, 0.36, 1] as const
@@ -70,7 +76,7 @@ export function FaqSection({ items }: FaqSectionProps) {
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
           {/* Left column — sticky header */}
-          <FadeInSection className="lg:col-span-4" y={20}>
+          <Column className="lg:col-span-4" y={20}>
             <div className="lg:sticky lg:top-28">
               <div className="flex items-center gap-3 mb-4">
                 <div aria-hidden className="w-8 h-[2px] bg-[#F78F1E] shrink-0" />
@@ -82,42 +88,67 @@ export function FaqSection({ items }: FaqSectionProps) {
                 Preguntas frecuentes
               </h2>
               <p className="text-[#6B6B6B] text-base leading-relaxed">
-                ¿Tiene dudas sobre nuestros servicios? Aquí encontrará respuestas a las preguntas más comunes que recibimos de nuestros clientes.
+                {serviceIntroduction ?? '¿Tiene dudas sobre nuestros servicios? Aquí encontrará respuestas a las preguntas más comunes que recibimos de nuestros clientes.'}
               </p>
             </div>
-          </FadeInSection>
+          </Column>
 
           {/* Right column — accordion */}
-          <FadeInSection className="lg:col-span-8" delay={0.1} y={20}>
+          <Column className="lg:col-span-8" delay={0.1} y={20}>
             <div
               role="list"
               className="divide-y divide-[#E8E8E6] border-t border-[#E8E8E6]"
             >
               {faqs.map((faq) => {
                 const isOpen = openKey === faq._key
+                const triggerClass = 'flex w-full items-start justify-between gap-4 py-6 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F78F1E] focus-visible:ring-inset rounded-sm'
+                const question = (
+                  <>
+                    <span className="font-heading font-bold text-[#032D51] text-base sm:text-lg leading-snug group-hover:text-[#F78F1E] transition-colors duration-150">
+                      {faq.question}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="shrink-0 mt-0.5 w-7 h-7 rounded-full bg-[#032D51]/6 flex items-center justify-center text-[#032D51] group-hover:bg-[#F78F1E]/10 group-hover:text-[#F78F1E] transition-colors duration-150"
+                    >
+                      {isOpen ? <Minus className="h-3.5 w-3.5" /> : (
+                        <>
+                          <Plus className="h-3.5 w-3.5 group-open/faq:hidden" />
+                          <Minus className="hidden h-3.5 w-3.5 group-open/faq:block" />
+                        </>
+                      )}
+                    </span>
+                  </>
+                )
+                const answer = (
+                  <p className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
+                    {faq.answer}
+                  </p>
+                )
+
+                if (serviceIntroduction) {
+                  return (
+                    <div key={faq._key} role="listitem">
+                      <details name="service-faq" className="group/faq">
+                        <summary className={`${triggerClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                          {question}
+                        </summary>
+                        {answer}
+                      </details>
+                    </div>
+                  )
+                }
+
                 return (
                   <div key={faq._key} role="listitem">
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenKey(isOpen ? null : faq._key)}
-                      className="flex w-full items-start justify-between gap-4 py-6 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F78F1E] focus-visible:ring-inset rounded-sm"
+                      className={triggerClass}
                     >
-                      <span className="font-heading font-bold text-[#032D51] text-base sm:text-lg leading-snug group-hover:text-[#F78F1E] transition-colors duration-150">
-                        {faq.question}
-                      </span>
-                      <span
-                        aria-hidden
-                        className="shrink-0 mt-0.5 w-7 h-7 rounded-full bg-[#032D51]/6 flex items-center justify-center text-[#032D51] group-hover:bg-[#F78F1E]/10 group-hover:text-[#F78F1E] transition-colors duration-150"
-                      >
-                        {isOpen ? (
-                          <Minus className="h-3.5 w-3.5" />
-                        ) : (
-                          <Plus className="h-3.5 w-3.5" />
-                        )}
-                      </span>
+                      {question}
                     </button>
-
                     <AnimatePresence initial={false}>
                       {isOpen && (
                         <motion.div
@@ -128,9 +159,7 @@ export function FaqSection({ items }: FaqSectionProps) {
                           transition={{ duration: 0.3, ease }}
                           className="overflow-hidden"
                         >
-                          <p className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
-                            {faq.answer}
-                          </p>
+                          {answer}
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -138,7 +167,7 @@ export function FaqSection({ items }: FaqSectionProps) {
                 )
               })}
             </div>
-          </FadeInSection>
+          </Column>
         </div>
       </Container>
     </section>

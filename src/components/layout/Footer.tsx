@@ -89,9 +89,9 @@ export function Footer({ siteSettings }: FooterProps) {
               {contactLocations.map(({ office, contactId }) => (
                 <div key={office._key} className="text-sm leading-relaxed">
                   {contactId ? (
-                    <Link href={`/contacto#${contactId}`} className="block font-semibold text-white/80 mb-1">
+                    <a href={`/contacto#${contactId}`} className="block font-semibold text-white/80 mb-1">
                       {office.city}
-                    </Link>
+                    </a>
                   ) : (
                     <p className="font-semibold text-white/80 mb-1">{office.city}</p>
                   )}

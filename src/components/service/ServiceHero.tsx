@@ -2,12 +2,16 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
+import { cn } from '@/lib/utils'
 import { urlForImage } from '@/lib/sanity/image'
 import type { ServiceData } from '@/lib/sanity/types'
 
-type Props = Pick<ServiceData, 'title' | 'description' | 'heroImage'>
+type Props = Pick<ServiceData, 'title' | 'description' | 'heroImage'> & {
+  contactHref?: string
+  headingClassName?: string
+}
 
-export function ServiceHero({ title, description, heroImage }: Props) {
+export function ServiceHero({ title, description, heroImage, contactHref = '/contacto', headingClassName }: Props) {
   const imageUrl = heroImage
     ? urlForImage(heroImage).width(1920).height(1080).quality(90).url()
     : 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1920&q=85'
@@ -49,7 +53,10 @@ export function ServiceHero({ title, description, heroImage }: Props) {
           </span>
         </div>
 
-        <h1 className="font-heading font-extrabold text-white text-5xl sm:text-6xl lg:text-7xl leading-[1.0] tracking-tight mb-6 max-w-3xl">
+        <h1 className={cn(
+          'font-heading font-extrabold text-white text-5xl sm:text-6xl lg:text-7xl leading-[1.0] tracking-tight mb-6 max-w-3xl',
+          headingClassName,
+        )}>
           {title}
         </h1>
 
@@ -60,7 +67,7 @@ export function ServiceHero({ title, description, heroImage }: Props) {
         )}
 
         <Link
-          href="/contacto"
+          href={contactHref}
           className="inline-flex items-center gap-2 px-7 py-4 rounded-xl font-heading font-bold text-sm bg-[#F78F1E] text-white hover:bg-[#E4821A] transition-colors duration-200"
         >
           Solicitar información
