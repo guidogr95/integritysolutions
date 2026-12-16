@@ -1,11 +1,16 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllServiceSlugs, getService, getSiteSettings } from '@/lib/sanity/queries'
-import { urlForImage } from '@/lib/sanity/image'
+import { buildPageMetadata, ORGANIZATION_ID, servicePath, SITE_ORIGIN } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { ServiceHero } from '@/components/service/ServiceHero'
+import { PolygraphOfficeLocations } from '@/components/service/PolygraphOfficeLocations'
 import { BenefitsList } from '@/components/service/BenefitsList'
 import { TrainingPrograms } from '@/components/service/TrainingPrograms'
+import { FaqSection } from '@/components/sections/FaqSection'
+import { serviceContent } from '@/lib/service-content'
+import { serviceContactUrl } from '@/lib/contact'
 import { CtaBanner } from '@/components/sections/CtaBanner'
 
 interface PageProps {
@@ -29,52 +34,41 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!service) return {}
 
   const seo = service.seo
-  const title = seo?.metaTitle ?? `${service.title} | ${siteSettings?.companyName ?? 'Integrity Solutions'}`
-  const description = seo?.metaDescription ?? service.description
+  const cmsTitle = seo?.metaTitle?.trim()
+  const content = serviceContent(slug)
+  // Only replace the audited titles. Subsequent editorial changes in Sanity take precedence.
+  const title = content && (!cmsTitle || cmsTitle === content.previousTitle)
+    ? content.searchTitle
+    : cmsTitle || service.title
 
-  const ogImageUrl = seo?.ogImage
-    ? urlForImage(seo.ogImage).width(1200).height(630).url()
-    : service.heroImage
-      ? urlForImage(service.heroImage).width(1200).height(630).url()
-      : undefined
-
-  return {
+  return buildPageMetadata({
+    path: servicePath(slug),
     title,
-    description,
-    keywords: [
-      service.title,
-      'integridad del talento humano Ecuador',
-      'Integrity Solutions',
-      ...(service.seo?.metaTitle ? [service.seo.metaTitle] : []),
-    ],
-    openGraph: {
-      title,
-      description: description ?? undefined,
-      images: ogImageUrl ? [ogImageUrl] : [],
-      locale: 'es_EC',
-      type: 'website',
-      url: `https://www.integritysolutions.ec/servicios/${slug}`,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description: description ?? undefined,
-    },
-    alternates: {
-      canonical: `https://www.integritysolutions.ec/servicios/${slug}`,
-    },
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
-  }
+    description: seo?.metaDescription?.trim() || service.shortDescription || service.description,
+    noIndex: seo?.noIndex,
+    shareImage: seo?.ogImage?.asset?._ref ? seo.ogImage : service.heroImage,
+    defaultShareImage: siteSettings?.defaultSeo?.ogImage,
+    logo: siteSettings?.logo,
+  })
 }
 
 export default async function ServicePage({ params }: PageProps) {
   const { slug } = await params
-  const service = await getService(slug)
+  const isPolygraph = slug === 'poligrafo'
+  const [service, siteSettings] = await Promise.all([
+    getService(slug),
+    isPolygraph ? getSiteSettings() : null,
+  ])
 
   if (!service) notFound()
 
+  const content = serviceContent(slug)
+  const heading = content?.heading ?? service.title
+  const contactHref = serviceContactUrl(slug)
   const hasTrainingPrograms =
     service.trainingPrograms && service.trainingPrograms.length > 0
+
+  const serviceUrl = `${SITE_ORIGIN}${servicePath(slug)}`
 
   // JSON-LD BreadcrumbList
   const breadcrumbJsonLd = {
@@ -85,19 +79,19 @@ export default async function ServicePage({ params }: PageProps) {
         '@type': 'ListItem',
         position: 1,
         name: 'Inicio',
-        item: 'https://www.integritysolutions.ec',
+        item: `${SITE_ORIGIN}/`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Servicios',
-        item: 'https://www.integritysolutions.ec/#servicios',
+        item: `${SITE_ORIGIN}/#servicios`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: service.title,
-        item: `https://www.integritysolutions.ec/servicios/${slug}`,
+        item: serviceUrl,
       },
     ],
   }
@@ -106,14 +100,11 @@ export default async function ServicePage({ params }: PageProps) {
   const serviceJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: service.title,
+    name: heading,
     description: service.description ?? undefined,
-    url: `https://www.integritysolutions.ec/servicios/${slug}`,
-    provider: {
-      '@type': 'Organization',
-      name: 'Integrity Solutions',
-      url: 'https://www.integritysolutions.ec',
-    },
+    '@id': `${serviceUrl}#service`,
+    url: serviceUrl,
+    provider: { '@id': ORGANIZATION_ID },
     areaServed: {
       '@type': 'Country',
       name: 'Ecuador',
@@ -122,14 +113,8 @@ export default async function ServicePage({ params }: PageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
-      />
+      <JsonLd data={breadcrumbJsonLd} />
+      <JsonLd data={serviceJsonLd} />
 
       <Breadcrumb
         items={[
@@ -139,10 +124,14 @@ export default async function ServicePage({ params }: PageProps) {
       />
 
       <ServiceHero
-        title={service.title}
+        title={heading}
+        headingClassName={slug === 'integrity-report' ? 'max-[384px]:text-[12.5vw]' : undefined}
+        contactHref={contactHref}
         description={service.description}
         heroImage={service.heroImage}
       />
+
+      {isPolygraph && <PolygraphOfficeLocations offices={siteSettings?.offices} />}
 
       {service.benefits && service.benefits.length > 0 && (
         <BenefitsList
@@ -155,7 +144,11 @@ export default async function ServicePage({ params }: PageProps) {
         <TrainingPrograms programs={service.trainingPrograms!} />
       )}
 
-      <CtaBanner data={service.ctaBanner} />
+      {content && (
+        <FaqSection items={content.questions} serviceIntroduction={content.introduction} />
+      )}
+
+      <CtaBanner data={service.ctaBanner} contactHref={contactHref} />
     </>
   )
 }

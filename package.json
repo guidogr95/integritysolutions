@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "sanity": "npx sanity dev"
   },
   "dependencies": {
@@ -26,6 +26,7 @@
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
+    "@eslint/compat": "2.1.1",
     "@eslint/eslintrc": "^3.3.5",
     "@netlify/plugin-nextjs": "^5.16.11",
     "@tailwindcss/postcss": "^4.1.3",

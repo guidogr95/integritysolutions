@@ -11,6 +11,15 @@ interface ServiceCardsProps {
   services: ServiceListItem[]
 }
 
+function serviceLinkLabel(slug: string) {
+  switch (slug) {
+    case 'poligrafo': return 'Pruebas de polígrafo'
+    case 'integrity-report': return 'Verificar antecedentes'
+    case 'amitai-honestidad': return 'Conocer el test de honestidad'
+    default: return 'Conocer más'
+  }
+}
+
 export function ServiceCards({ heading, services }: ServiceCardsProps) {
   return (
     <section id="servicios" aria-label="Nuestros servicios" className="py-24 lg:py-32 bg-white">
@@ -71,7 +80,7 @@ export function ServiceCards({ heading, services }: ServiceCardsProps) {
                       <h3 className="font-heading font-extrabold text-white text-3xl mb-3 leading-tight">{service.title}</h3>
                       {service.shortDescription && <p className="text-white/60 text-sm leading-relaxed mb-6">{service.shortDescription}</p>}
                       <Link href={`/servicios/${service.slug.current}`} className="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/25 pb-0.5 hover:text-[#F78F1E] hover:border-[#F78F1E] transition-colors duration-200">
-                        Conocer más <ArrowRight className="h-4 w-4" aria-hidden />
+                        {serviceLinkLabel(service.slug.current)} <ArrowRight className="h-4 w-4" aria-hidden />
                       </Link>
                     </div>
                   </div>
@@ -98,7 +107,7 @@ export function ServiceCards({ heading, services }: ServiceCardsProps) {
                           <h3 className="font-heading font-extrabold text-white text-2xl mb-2 leading-tight">{service.title}</h3>
                           {service.shortDescription && <p className="text-white/60 text-sm leading-relaxed mb-6">{service.shortDescription}</p>}
                           <Link href={`/servicios/${service.slug.current}`} className="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/25 pb-0.5 hover:text-[#F78F1E] hover:border-[#F78F1E] transition-colors duration-200">
-                            Conocer más <ArrowRight className="h-4 w-4" aria-hidden />
+                            {serviceLinkLabel(service.slug.current)} <ArrowRight className="h-4 w-4" aria-hidden />
                           </Link>
                         </div>
                       </div>

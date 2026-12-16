@@ -9,6 +9,10 @@ import { SanityLive } from '@/lib/sanity/live'
 import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider'
 import { PageTransitionOverlay } from '@/components/providers/PageTransitionOverlay'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { urlForImage } from '@/lib/sanity/image'
+import { ORGANIZATION_ID, SITE_NAME, SITE_ORIGIN } from '@/lib/seo'
+import { officeContactId } from '@/lib/office-contact'
 import type { SiteSettingsData } from '@/lib/sanity/types'
 
 const montserrat = Montserrat({
@@ -24,72 +28,62 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.integritysolutions.ec'),
-  title: {
-    default: 'Integrity Solutions — Evaluación de Integridad del Talento Humano',
-    template: '%s | Integrity Solutions',
-  },
-  description:
-    'Empresa ecuatoriana especializada en evaluación de integridad del talento humano mediante polígrafo, Integrity Report y AMITAI® Honestidad.',
-  keywords: [
-    'policiesógrafo Ecuador',
-    'pruebas poligráficas Quito',
-    'pruebas poligráficas Guayaquil',
-    'verificación de antecedentes Ecuador',
-    'Integrity Report',
-    'evaluación de integridad',
-    'AMITAI honestidad',
-    'estudios de seguridad personal',
-    'investigación de fraudes',
-    'preempleo Ecuador',
-    'integridad del talento humano',
-  ],
-  openGraph: {
-    siteName: 'Integrity Solutions',
-    locale: 'es_EC',
-    type: 'website',
-    url: 'https://www.integritysolutions.ec',
-  },
-  twitter: { card: 'summary_large_image' },
+  metadataBase: new URL(SITE_ORIGIN),
+  title: SITE_NAME,
   verification: {
     google: '5e128371297fad39',
-  },
-  alternates: {
-    canonical: 'https://www.integritysolutions.ec',
   },
 }
 
 function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
-  const offices =
-    siteSettings?.offices?.map((o) => ({
-      '@type': 'PostalAddress',
-      addressLocality: o.city,
-      addressCountry: 'EC',
-      streetAddress: [o.addressLine1, o.addressLine2].filter(Boolean).join(', '),
-    })) ?? []
+  const name = siteSettings?.companyName || SITE_NAME
+  const officeData = siteSettings?.offices ?? []
+  const offices = officeData.flatMap((office) => {
+    const city = office.city?.trim()
+    const streetAddress = [office.addressLine1, office.addressLine2]
+      .filter((line) => line?.trim())
+      .join(', ')
+    if (!city || !streetAddress) return []
+    const contactId = officeContactId(office, officeData)
+
+    return [{
+      '@type': 'LocalBusiness',
+      '@id': `${SITE_ORIGIN}/#office-${encodeURIComponent(office._key)}`,
+      name: `${name} - ${city}`,
+      url: contactId ? `${SITE_ORIGIN}/contacto#${contactId}` : undefined,
+      parentOrganization: { '@id': ORGANIZATION_ID },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: city,
+        addressCountry: 'EC',
+        streetAddress,
+      },
+      telephone: office.phones?.length ? office.phones : undefined,
+    }]
+  })
+
+  const socialProfiles = siteSettings?.socialLinks
+    ?.filter((link) => link.platform?.trim().toLowerCase() !== 'whatsapp')
+    .map((link) => link.url?.trim())
+    .filter((url) => url && url !== 'https://www.linkedin.com/company/integrity-solutions-ec/')
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    name: siteSettings?.companyName ?? 'Integrity Solutions',
-    url: 'https://www.integritysolutions.ec',
-    logo: 'https://www.integritysolutions.ec/logo.svg',
-    email: siteSettings?.email ?? 'vguevara@integritysolutions.ec',
-    telephone: siteSettings?.whatsappNumber ? `+${siteSettings.whatsappNumber}` : '+593995527670',
-    address: offices.length > 0 ? offices : undefined,
-    openingHours: siteSettings?.businessHours,
-    sameAs: siteSettings?.socialLinks?.filter((s) => s.platform.toLowerCase() !== 'whatsapp').map((s) => s.url) ?? [],
-    location: siteSettings?.offices?.map((office) => ({
-      '@type': 'Place',
-      name: `Oficina ${office.city}`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: office.city,
-        addressCountry: 'EC',
-        streetAddress: [office.addressLine1, office.addressLine2].filter(Boolean).join(', '),
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': ORGANIZATION_ID,
+        name,
+        url: `${SITE_ORIGIN}/`,
+        logo: siteSettings?.logo?.asset?._ref
+          ? urlForImage(siteSettings.logo).width(600).url()
+          : undefined,
+        email: siteSettings?.email || undefined,
+        sameAs: socialProfiles?.length ? socialProfiles : undefined,
+        location: offices.length ? offices.map((office) => ({ '@id': office['@id'] })) : undefined,
       },
-      telephone: office.phones,
-    })),
+      ...offices,
+    ],
   }
 }
 
@@ -104,10 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido principal
         </a>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
-        />
+        <JsonLd data={orgJsonLd} />
 
         <PageTransitionOverlay />
 

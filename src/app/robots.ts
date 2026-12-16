@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next'
+import { SITE_ORIGIN } from '@/lib/seo'
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/studio/', '/api/'],
+      disallow: '/api/',
     },
-    sitemap: 'https://www.integritysolutions.ec/sitemap.xml',
+    sitemap: `${SITE_ORIGIN}/sitemap.xml`,
   }
 }

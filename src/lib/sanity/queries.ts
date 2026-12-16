@@ -71,7 +71,7 @@ const siteSettingsQuery = groq`*[_type == "siteSettings"][0] {
     url
   },
   reportsAccessUrl,
-  ${seoFragment},
+  defaultSeo { metaTitle, metaDescription, ogImage ${imageFragment}, noIndex },
   googleAnalyticsId,
   businessHours
 }`
@@ -166,7 +166,7 @@ export async function getAllServices(): Promise<ServiceListItem[]> {
   return data
 }
 
-const serviceQuery = groq`*[_type == "service" && slug.current == $slug][0] {
+const serviceQuery = groq`*[_type == "service" && slug.current == $slug] | order(_id asc) [0] {
   _id,
   _type,
   title,
@@ -195,23 +195,48 @@ const serviceQuery = groq`*[_type == "service" && slug.current == $slug][0] {
 export async function getService(slug: string): Promise<ServiceData> {
   // Use client.fetch for parameterized queries — defineLive's sanityFetch
   // does not forward params to the GROQ runtime in next-sanity v12
-  return client.fetch<ServiceData>(
+  return publishedClient.fetch<ServiceData>(
     serviceQuery,
     { slug },
     { next: { tags: [`service:${slug}`, 'service'] } },
   )
 }
 
-const allServiceSlugsQuery = groq`*[_type == "service"] { slug }`
+const publishedClient = client.withConfig({ useCdn: false, perspective: 'published' })
+const serviceWithSlug = groq`*[_type == "service" && defined(slug.current) && slug.current != ""]`
+const allServiceSlugsQuery = groq`${serviceWithSlug} { slug }`
 
 export async function getAllServiceSlugs(): Promise<Array<{ slug: { current: string } }>> {
   // Must use plain client.fetch — sanityFetch calls draftMode() which is
   // forbidden inside generateStaticParams (build-time, no HTTP request context)
-  return client.fetch<Array<{ slug: { current: string } }>>(
+  return publishedClient.fetch<Array<{ slug: { current: string } }>>(
     allServiceSlugsQuery,
     {},
     { next: { tags: ['service'] } },
   )
+}
+
+type SitemapDocument = {
+  _updatedAt?: string
+  noIndex?: boolean
+}
+
+const sitemapQuery = groq`{
+  "home": *[_type == "homepage"][0] { _updatedAt, "noIndex": seo.noIndex },
+  "contact": *[_type == "contactPage"][0] { _updatedAt, "noIndex": seo.noIndex },
+  "services": ${serviceWithSlug} | order(slug.current asc, _id asc) {
+    "slug": slug.current,
+    _updatedAt,
+    "noIndex": seo.noIndex
+  }
+}`
+
+export async function getSitemapDocuments() {
+  return publishedClient.fetch<{
+    home: SitemapDocument | null
+    contact: SitemapDocument | null
+    services: Array<SitemapDocument & { slug: string }>
+  }>(sitemapQuery, {}, { next: { tags: ['homepage', 'contactPage', 'service'] } })
 }
 
 // ---------------------------------------------------------------------------
