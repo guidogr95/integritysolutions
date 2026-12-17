@@ -11,7 +11,7 @@ import { PageTransitionOverlay } from '@/components/providers/PageTransitionOver
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { urlForImage } from '@/lib/sanity/image'
-import { ORGANIZATION_ID, SITE_NAME, SITE_ORIGIN } from '@/lib/seo'
+import { officeEntityId, ORGANIZATION_ID, SITE_NAME, SITE_ORIGIN } from '@/lib/seo'
 import { officeContactId } from '@/lib/office-contact'
 import type { SiteSettingsData } from '@/lib/sanity/types'
 
@@ -48,7 +48,7 @@ function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
 
     return [{
       '@type': 'LocalBusiness',
-      '@id': `${SITE_ORIGIN}/#office-${encodeURIComponent(office._key)}`,
+      '@id': officeEntityId(office._key),
       name: `${name} - ${city}`,
       url: contactId ? `${SITE_ORIGIN}/contacto#${contactId}` : undefined,
       parentOrganization: { '@id': ORGANIZATION_ID },

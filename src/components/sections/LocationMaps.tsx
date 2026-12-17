@@ -16,9 +16,13 @@ export function LocationMaps({ offices }: LocationMapsProps) {
 
   useEffect(() => {
     if (!offices) return
+    const ids = offices.map((office) => officeContactId(office, offices))
     const selectOffice = () => {
       const hash = window.location.hash.slice(1)
-      const index = offices.findIndex((office) => officeContactId(office, offices) === hash)
+      const params = new URLSearchParams(window.location.search)
+      const city = params.get('servicio') === 'poligrafo' ? params.get('ciudad') : null
+      const target = ids.includes(hash) ? hash : `oficina-${city}`
+      const index = ids.indexOf(target)
       if (index >= 0) setActiveTab(index)
     }
     selectOffice()

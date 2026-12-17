@@ -74,7 +74,7 @@ export default async function HomePage() {
         values={homepage?.values}
       />
 
-      <ServiceCards heading={homepage?.servicesHeading} services={services} />
+      <ServiceCards heading={homepage?.servicesHeading} services={services} offices={siteSettings?.offices} />
 
       <IndustriesSection />
 

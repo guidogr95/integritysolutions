@@ -38,6 +38,11 @@ test('office links and JSON-LD resolve to server-rendered contact details', asyn
     assert.equal(await details.count(), 1)
     assert.equal(await details.getByText(city, { exact: true }).count(), 1)
     assert.ok(await details.locator('a[href^="tel:"]').count())
+    const [label, cid] = city === 'Quito'
+      ? ['Ver oficina en Google Maps', '12405428835918081706']
+      : ['Ver edificio en Google Maps', '14917736331381568047']
+    assert.equal(await details.getByRole('link', { name: label }).getAttribute('href', { timeout: 1500 }),
+      'https://www.google.com/maps?cid=' + cid)
   }
 })
 
@@ -176,3 +181,84 @@ for (const { name, width, height, isMobile } of viewports) {
     }
   })
 }
+
+test('the public footer and organization point to the same evaluation business', async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.goto(origin + '/')
+  const profiles = await page.locator('footer a[href*="facebook.com"]').evaluateAll((links) => links.map((a) => a.href))
+  assert.deepEqual(profiles, ['https://www.facebook.com/VerificaciondeIntegridad/'])
+  const graphs = await page.locator('script[type="application/ld+json"]').allTextContents()
+  const organization = graphs.flatMap((value) => JSON.parse(value)['@graph'] ?? []).find((node) => node['@type'] === 'Organization')
+  assert.deepEqual(organization.sameAs.filter((url) => url.includes('facebook.com')), profiles)
+})
+
+test('local polygraph links point to visible cards and matching service locations without JS', async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  page.setDefaultTimeout(3000)
+  for (const { city } of offices) {
+    const key = city.toLowerCase()
+    await page.goto(origin + '/')
+    const link = page.getByRole('link', { name: 'Polígrafo en ' + city, exact: true })
+    assert.equal(await link.getAttribute('href'), '/servicios/poligrafo#poligrafo-' + key)
+    assert.ok(await link.evaluate((element) => element.checkVisibility({ opacityProperty: true })), city)
+    await link.click()
+    const card = page.locator('article#poligrafo-' + key)
+    assert.equal(await card.count(), 1)
+    assert.equal(await card.getByRole('link', { name: 'Cotizar en ' + city }).getAttribute('href'),
+      '/contacto?servicio=poligrafo&ciudad=' + key)
+    const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(JSON.parse)
+    const office = schemas.flatMap((schema) => schema['@graph'] ?? []).find((node) => node.address?.addressLocality === city)
+    const service = schemas.find((schema) => schema['@type'] === 'Service')
+    assert.ok(service.availableChannel.some((channel) => channel.serviceLocation['@id'] === office['@id']))
+  }
+})
+
+for (const { name, width, height, isMobile } of viewports) {
+  test(`${name}: polygraph city carries through to the editable quote, WhatsApp and map`, async (t) => {
+    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
+    t.after(() => browser.close())
+    const page = await browser.newPage({ viewport: { width, height }, isMobile, hasTouch: isMobile, reducedMotion: 'reduce' })
+    page.setDefaultTimeout(7000)
+    for (const { city } of offices) {
+      const key = city.toLowerCase()
+      await page.goto(origin + '/')
+      const link = page.getByRole('link', { name: 'Polígrafo en ' + city, exact: true })
+      if (isMobile) await link.tap()
+      else await link.press('Enter')
+      await page.waitForURL(origin + '/servicios/poligrafo#poligrafo-' + key)
+      await page.waitForFunction((id) => {
+        const card = document.getElementById(id)?.getBoundingClientRect()
+        const header = document.querySelector('header')?.getBoundingClientRect()
+        return card && header && card.top >= header.bottom - 1 && card.bottom <= window.innerHeight
+      }, 'poligrafo-' + key)
+      await page.getByRole('link', { name: 'Cotizar en ' + city }).click()
+      await page.waitForURL(origin + '/contacto?servicio=poligrafo&ciudad=' + key)
+      await page.waitForFunction((city) => document.querySelector('#message')?.value.includes('en ' + city), city)
+      const message = await page.locator('#message').inputValue()
+      assert.equal(await page.locator('#subject').inputValue(), 'Cotización')
+      await page.locator('#message').fill('Consulta editada')
+      const whatsapp = await page.locator('main a[href^="https://wa.me/"]').getAttribute('href')
+      assert.equal(new URL(whatsapp).searchParams.get('text'), message)
+      await page.getByRole('tab', { name: city, selected: true }).waitFor()
+      assert.equal(await page.locator('#message').inputValue(), 'Consulta editada')
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+  })
+}
+
+test('only a valid office fragment overrides the selected quote city on the map', async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  page.setDefaultTimeout(4000)
+  const quote = origin + '/contacto?servicio=poligrafo&ciudad=guayaquil'
+  await page.goto(quote + '#desconocido')
+  await page.getByRole('tab', { name: 'Guayaquil', selected: true }).waitFor()
+  await page.goto(quote + '#oficina-quito')
+  await page.getByRole('tab', { name: 'Quito', selected: true }).waitFor()
+  assert.match(await page.locator('#message').inputValue(), /en Guayaquil/)
+})
