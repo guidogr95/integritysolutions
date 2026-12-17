@@ -6,6 +6,10 @@ export const SITE_ORIGIN = 'https://www.integritysolutions.ec'
 export const SITE_NAME = 'Integrity Solutions'
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`
 
+export function officeEntityId(key: string) {
+  return `${SITE_ORIGIN}/#office-${encodeURIComponent(key)}`
+}
+
 export function canonicalUrl(path: string) {
   return path === '/' ? SITE_ORIGIN : `${SITE_ORIGIN}${path}`
 }

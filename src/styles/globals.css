@@ -118,6 +118,14 @@ h6 {
   animation-play-state: paused;
 }
 
+/* Motion cannot reveal its initially transparent sections without JavaScript. */
+@media (scripting: none) {
+  [data-fade-in] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Fade in up */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(28px); }

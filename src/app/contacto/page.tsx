@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Mail, Phone } from 'lucide-react'
 import { getContactPage, getSiteSettings } from '@/lib/sanity/queries'
 import { buildPageMetadata } from '@/lib/seo'
-import { officeContactId } from '@/lib/office-contact'
+import { officeContactId, officeMap } from '@/lib/office-contact'
 import { Container } from '@/components/ui/Container'
 import { ContactForm } from '@/components/sections/ContactForm'
 import { LocationMaps } from '@/components/sections/LocationMaps'
@@ -105,31 +105,39 @@ export default async function ContactoPage() {
                   </div>
                 )}
 
-                {offices.map((office) => (
-                  <div key={office._key} id={officeContactId(office, offices)} className="flex gap-3 scroll-mt-6">
-                    <Phone className="h-5 w-5 shrink-0 mt-0.5 text-[#F78F1E]" aria-hidden />
-                    <div>
-                      <p className="text-sm font-semibold text-[#032D51] mb-0.5">
-                        {office.city}
-                      </p>
-                      {office.addressLine1 && (
-                        <p className="text-sm text-[#747474]">{office.addressLine1}</p>
-                      )}
-                      {office.addressLine2 && (
-                        <p className="text-sm text-[#747474]">{office.addressLine2}</p>
-                      )}
-                      {office.phones?.map((phone) => (
-                        <a
-                          key={phone}
-                          href={`tel:${phone.replace(/\s/g, '')}`}
-                          className="block text-sm text-[#747474] hover:text-[#F78F1E] transition-colors"
-                        >
-                          {phone}
-                        </a>
-                      ))}
+                {offices.map((office) => {
+                  const map = officeMap(office)
+                  return (
+                    <div key={office._key} id={officeContactId(office, offices)} className="flex gap-3 scroll-mt-6">
+                      <Phone className="h-5 w-5 shrink-0 mt-0.5 text-[#F78F1E]" aria-hidden />
+                      <div>
+                        <p className="text-sm font-semibold text-[#032D51] mb-0.5">
+                          {office.city}
+                        </p>
+                        {office.addressLine1 && (
+                          <p className="text-sm text-[#747474]">{office.addressLine1}</p>
+                        )}
+                        {office.addressLine2 && (
+                          <p className="text-sm text-[#747474]">{office.addressLine2}</p>
+                        )}
+                        {office.phones?.map((phone) => (
+                          <a
+                            key={phone}
+                            href={`tel:${phone.replace(/\s/g, '')}`}
+                            className="block text-sm text-[#747474] hover:text-[#F78F1E] transition-colors"
+                          >
+                            {phone}
+                          </a>
+                        ))}
+                        {map && (
+                          <a href={map.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#032D51] underline underline-offset-4">
+                            {map.label}
+                          </a>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           </div>

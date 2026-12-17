@@ -4,11 +4,14 @@ import { ArrowRight } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { urlForImage } from '@/lib/sanity/image'
 import { FadeInSection } from '@/components/ui/Motion'
-import type { ServiceListItem } from '@/lib/sanity/types'
+import { polygraphOffices } from '@/lib/office-contact'
+import { servicePath } from '@/lib/seo'
+import type { OfficeLocationData, ServiceListItem } from '@/lib/sanity/types'
 
 interface ServiceCardsProps {
   heading?: string
   services: ServiceListItem[]
+  offices?: OfficeLocationData[]
 }
 
 function serviceLinkLabel(slug: string) {
@@ -20,7 +23,12 @@ function serviceLinkLabel(slug: string) {
   }
 }
 
-export function ServiceCards({ heading, services }: ServiceCardsProps) {
+export function ServiceCards({ heading, services, offices }: ServiceCardsProps) {
+  const localLinks = polygraphOffices(offices).map(({ city, sectionId }) => ({
+    label: `Polígrafo en ${city}`,
+    href: `${servicePath('poligrafo')}#${sectionId}`,
+  }))
+
   return (
     <section id="servicios" aria-label="Nuestros servicios" className="py-24 lg:py-32 bg-white">
       <Container>
@@ -41,7 +49,7 @@ export function ServiceCards({ heading, services }: ServiceCardsProps) {
           <div className="flex flex-wrap gap-2 mt-6">
             {([
               { label: 'Verificación de antecedentes', href: '/servicios/integrity-report' },
-              { label: 'Pruebas poligráficas',         href: '/servicios/poligrafo' },
+              ...(localLinks.length ? localLinks : [{ label: 'Pruebas poligráficas', href: servicePath('poligrafo') }]),
               { label: 'Test de integridad laboral',   href: '/servicios/amitai-honestidad' },
               { label: 'Investigación de fraudes',     href: '/servicios/poligrafo' },
               { label: 'AMITAI® Honestidad',           href: '/servicios/amitai-honestidad' },
@@ -79,7 +87,7 @@ export function ServiceCards({ heading, services }: ServiceCardsProps) {
                     <div className="mt-auto">
                       <h3 className="font-heading font-extrabold text-white text-3xl mb-3 leading-tight">{service.title}</h3>
                       {service.shortDescription && <p className="text-white/60 text-sm leading-relaxed mb-6">{service.shortDescription}</p>}
-                      <Link href={`/servicios/${service.slug.current}`} className="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/25 pb-0.5 hover:text-[#F78F1E] hover:border-[#F78F1E] transition-colors duration-200">
+                      <Link href={servicePath(service.slug.current)} className="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/25 pb-0.5 hover:text-[#F78F1E] hover:border-[#F78F1E] transition-colors duration-200">
                         {serviceLinkLabel(service.slug.current)} <ArrowRight className="h-4 w-4" aria-hidden />
                       </Link>
                     </div>
@@ -106,7 +114,7 @@ export function ServiceCards({ heading, services }: ServiceCardsProps) {
                         <div className="mt-auto">
                           <h3 className="font-heading font-extrabold text-white text-2xl mb-2 leading-tight">{service.title}</h3>
                           {service.shortDescription && <p className="text-white/60 text-sm leading-relaxed mb-6">{service.shortDescription}</p>}
-                          <Link href={`/servicios/${service.slug.current}`} className="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/25 pb-0.5 hover:text-[#F78F1E] hover:border-[#F78F1E] transition-colors duration-200">
+                          <Link href={servicePath(service.slug.current)} className="inline-flex items-center gap-2 text-sm font-bold text-white border-b border-white/25 pb-0.5 hover:text-[#F78F1E] hover:border-[#F78F1E] transition-colors duration-200">
                             {serviceLinkLabel(service.slug.current)} <ArrowRight className="h-4 w-4" aria-hidden />
                           </Link>
                         </div>

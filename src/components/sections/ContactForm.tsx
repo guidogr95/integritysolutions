@@ -36,7 +36,8 @@ export function ContactForm(props: ContactFormProps) {
 }
 
 function ServiceContactForm(props: ContactFormProps) {
-  const message = quoteMessage(useSearchParams().get('servicio'))
+  const params = useSearchParams()
+  const message = quoteMessage(params.get('servicio'), params.get('ciudad'))
   return <FormFields key={message} {...props} initialMessage={message} />
 }
 

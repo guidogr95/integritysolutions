@@ -18,6 +18,10 @@ export function applyContactOverrides(settings: SiteSettingsData): SiteSettingsD
   const hasGuayaquil = offices.some((office) => office.city?.trim().toLocaleLowerCase('es') === 'guayaquil')
   const socialLinks = (settings.socialLinks ?? []).map((social): SocialLinkData => {
     const platform = social.platform.toLowerCase()
+    // Only replace the known IT namesake. Future CMS edits take precedence.
+    if (platform === 'facebook' && /^https:\/\/(?:www\.)?facebook\.com\/IntegritySolutionsEC\/?$/i.test(social.url?.trim() ?? '')) {
+      return { ...social, url: 'https://www.facebook.com/VerificaciondeIntegridad/' }
+    }
     if (platform === 'linkedin') return { ...social, url: linkedinUrl }
     if (platform === 'whatsapp') return { ...social, url: whatsappUrl() }
     return social

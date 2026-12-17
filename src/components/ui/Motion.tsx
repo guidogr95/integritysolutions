@@ -25,6 +25,7 @@ export function FadeInSection({
 }: FadeInSectionProps) {
   return (
     <motion.div
+      data-fade-in=""
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-8% 0px' }}

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllServiceSlugs, getService, getSiteSettings } from '@/lib/sanity/queries'
-import { buildPageMetadata, ORGANIZATION_ID, servicePath, SITE_ORIGIN } from '@/lib/seo'
+import { polygraphOffices } from '@/lib/office-contact'
+import { buildPageMetadata, officeEntityId, ORGANIZATION_ID, servicePath, SITE_ORIGIN } from '@/lib/seo'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { ServiceHero } from '@/components/service/ServiceHero'
@@ -96,6 +97,7 @@ export default async function ServicePage({ params }: PageProps) {
     ],
   }
 
+  const locations = isPolygraph ? polygraphOffices(siteSettings?.offices) : []
   // JSON-LD Service schema
   const serviceJsonLd = {
     '@context': 'https://schema.org',
@@ -105,6 +107,10 @@ export default async function ServicePage({ params }: PageProps) {
     '@id': `${serviceUrl}#service`,
     url: serviceUrl,
     provider: { '@id': ORGANIZATION_ID },
+    availableChannel: locations.length ? locations.map(({ officeKey }) => ({
+      '@type': 'ServiceChannel',
+      serviceLocation: { '@id': officeEntityId(officeKey) },
+    })) : undefined,
     areaServed: {
       '@type': 'Country',
       name: 'Ecuador',
@@ -131,7 +137,7 @@ export default async function ServicePage({ params }: PageProps) {
         heroImage={service.heroImage}
       />
 
-      {isPolygraph && <PolygraphOfficeLocations offices={siteSettings?.offices} />}
+      {isPolygraph && <PolygraphOfficeLocations locations={locations} />}
 
       {service.benefits && service.benefits.length > 0 && (
         <BenefitsList
