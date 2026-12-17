@@ -14,6 +14,19 @@ interface ServiceCardsProps {
   offices?: OfficeLocationData[]
 }
 
+function ServiceShortcut({ label, href }: { label: string; href: string }) {
+  // Native navigation keeps focus scrolling on the previous page from displacing the target.
+  const Anchor = href.includes('#') ? 'a' : Link
+  return (
+    <Anchor
+      href={href}
+      className="inline-flex items-center px-3 py-1.5 rounded-full border border-[#F78F1E]/25 bg-[#F78F1E]/6 text-[#F78F1E] text-xs font-semibold tracking-wide hover:bg-[#F78F1E]/15 hover:border-[#F78F1E]/50 transition-colors duration-150"
+    >
+      {label}
+    </Anchor>
+  )
+}
+
 function serviceLinkLabel(slug: string) {
   switch (slug) {
     case 'poligrafo': return 'Pruebas de polígrafo'
@@ -57,13 +70,7 @@ export function ServiceCards({ heading, services, offices }: ServiceCardsProps) 
               { label: 'Pre empleo',                   href: '/servicios/integrity-report' },
               { label: 'Fuga de información',          href: '/servicios/poligrafo' },
             ] as const).map(({ label, href }) => (
-              <Link
-                key={label}
-                href={href}
-                className="inline-flex items-center px-3 py-1.5 rounded-full border border-[#F78F1E]/25 bg-[#F78F1E]/6 text-[#F78F1E] text-xs font-semibold tracking-wide hover:bg-[#F78F1E]/15 hover:border-[#F78F1E]/50 transition-colors duration-150"
-              >
-                {label}
-              </Link>
+              <ServiceShortcut key={label} label={label} href={href} />
             ))}
           </div>
           </header>
