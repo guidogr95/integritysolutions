@@ -135,3 +135,40 @@ test('counters animate on entry, with final values retained for reduced motion',
     await page.close()
   }
 })
+
+test('narrow touch devices reach services after the entrance animation', async t => {
+  const browser = await launch(t)
+  for (const width of [320, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true })
+    await page.goto(origin + '/')
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(1550)
+    const cta = page.getByRole('link', { name: 'Conocer nuestros servicios' })
+    const button = await cta.boundingBox()
+    const metrics = await page.locator('ul[aria-label="Estadísticas clave"] li').first().boundingBox()
+    assert.ok(metrics.y >= button.y + button.height)
+    await cta.tap({ timeout: 3000 })
+    await page.waitForURL(origin + '/#servicios', { timeout: 5000 })
+    await page.close()
+  }
+})
+
+test('direct quotes keep their service before hydration and header links preserve edits', async t => {
+  const browser = await launch(t)
+  const url = origin + '/contacto?servicio=amitai-honestidad'
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await browser.newPage({ javaScriptEnabled, viewport: { width: 1440, height: 900 } })
+    page.setDefaultTimeout(6000)
+    await page.goto(url)
+    const message = page.locator('#message')
+    assert.match(await message.inputValue(), /AMITAI/)
+    const wa = await page.locator('main a[href^="https://wa.me/"]').getAttribute('href')
+    assert.equal(new URL(wa).searchParams.get('text'), await message.inputValue())
+    await message.fill('Prueba local sin envío')
+    await page.getByRole('link', { name: 'Solicitar evaluación', exact: true }).first().click()
+    await page.waitForURL(url + '#cotizacion')
+    assert.equal(await message.inputValue(), 'Prueba local sin envío')
+    assert.equal(await page.locator('#subject').inputValue(), 'Cotización')
+    await page.close()
+  }
+})

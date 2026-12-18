@@ -30,13 +30,20 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-export default async function ContactoPage() {
-  const [contactPage, siteSettings] = await Promise.all([
+type ContactQuery = { servicio?: string | string[]; ciudad?: string | string[] }
+
+export default async function ContactoPage({ searchParams }: { searchParams: Promise<ContactQuery> }) {
+  // Render the selected quote in the first response, including without JavaScript.
+  const [contactPage, siteSettings, query] = await Promise.all([
     getContactPage(),
     getSiteSettings(),
+    searchParams,
   ])
 
   const offices = siteSettings?.offices ?? []
+  const selectedOffice = query.servicio === 'poligrafo' && typeof query.ciudad === 'string'
+    ? offices.findIndex(office => officeContactId(office, offices) === `oficina-${query.ciudad}`)
+    : -1
 
   return (
     <>
@@ -77,7 +84,7 @@ export default async function ContactoPage() {
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-20">
             {/* Form — 3/5 */}
-            <div className="lg:col-span-3">
+            <div id="cotizacion" className="lg:col-span-3">
               <h2 className="font-heading font-extrabold text-[#032D51] text-2xl mb-8">
                 Envíanos un mensaje
               </h2>
@@ -140,7 +147,7 @@ export default async function ContactoPage() {
         </Container>
       </section>
 
-      <LocationMaps offices={offices} />
+      <LocationMaps key={selectedOffice} offices={offices} initialTab={Math.max(0, selectedOffice)} />
     </>
   )
 }

@@ -9,10 +9,11 @@ import type { OfficeLocationData } from '@/lib/sanity/types'
 
 interface LocationMapsProps {
   offices?: OfficeLocationData[]
+  initialTab?: number
 }
 
-export function LocationMaps({ offices }: LocationMapsProps) {
-  const [activeTab, setActiveTab] = useState(0)
+export function LocationMaps({ offices, initialTab = 0 }: LocationMapsProps) {
+  const [activeTab, setActiveTab] = useState(initialTab)
 
   useEffect(() => {
     if (!offices) return

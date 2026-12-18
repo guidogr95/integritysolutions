@@ -142,7 +142,7 @@ export function Hero({ hero, years }: HeroProps) {
         variants={statsVariants}
         initial="hidden"
         animate="visible"
-        className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 border-t border-white/10"
       >
         <Container>
           <ul
@@ -157,12 +157,12 @@ export function Hero({ hero, years }: HeroProps) {
             <li aria-hidden className="hidden sm:block w-px bg-white/15" />
             <li>
               <p className="font-heading font-extrabold text-white text-xl leading-none">150<span className="text-[#F78F1E]">+</span></p>
-              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Clientes corporativos</p>
+              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Clientes<span className="hidden sm:inline"> corporativos</span></p>
             </li>
             <li aria-hidden className="hidden sm:block w-px bg-white/15" />
             <li>
               <p className="font-heading font-extrabold text-white text-xl leading-none">{years}<span className="text-[#F78F1E]">+</span></p>
-              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Años de trayectoria</p>
+              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Años<span className="hidden sm:inline"> de trayectoria</span></p>
             </li>
           </ul>
         </Container>

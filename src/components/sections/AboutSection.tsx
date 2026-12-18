@@ -62,7 +62,7 @@ export function AboutSection({ aboutHeading, aboutText, aboutImage, years, servi
               </div>
               <div>
                 <p className="font-heading font-extrabold text-[#032D51] text-3xl leading-none">150+</p>
-                <p className="text-[#6B6B6B] text-sm mt-1.5">Clientes corporativos</p>
+                <p className="text-[#6B6B6B] text-sm mt-1.5">Empresas clientes</p>
               </div>
             </div>
           </FadeInSection>

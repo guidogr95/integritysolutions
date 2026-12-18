@@ -27,7 +27,7 @@ function SubmitButton() {
 }
 
 export function ContactForm(props: ContactFormProps) {
-  // Keep the generic form available in the static HTML before hydration.
+  // Keep a usable form while navigation resolves the selected service.
   return (
     <Suspense fallback={<FormFields {...props} />}>
       <ServiceContactForm {...props} />

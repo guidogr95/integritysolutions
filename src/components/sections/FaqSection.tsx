@@ -150,7 +150,7 @@ export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
                   </>
                 )
                 const answer = (
-                  <p className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
+                  <p id={serviceIntroduction ? faq._key : undefined} className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
                     {serviceIntroduction ? answerContent(faq) : faq.answer}
                   </p>
                 )
@@ -158,7 +158,7 @@ export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
                 if (serviceIntroduction || !hydrated) {
                   return (
                     <div key={faq._key} role="listitem">
-                      <details id={serviceIntroduction ? faq._key : undefined} name="service-faq" className="group/faq">
+                      <details name="service-faq" className="group/faq">
                         <summary className={`${triggerClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
                           {question}
                         </summary>
