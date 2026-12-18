@@ -217,16 +217,14 @@ export async function getAllServiceSlugs(): Promise<Array<{ slug: { current: str
 }
 
 type SitemapDocument = {
-  _updatedAt?: string
   noIndex?: boolean
 }
 
 const sitemapQuery = groq`{
-  "home": *[_type == "homepage"][0] { _updatedAt, "noIndex": seo.noIndex },
-  "contact": *[_type == "contactPage"][0] { _updatedAt, "noIndex": seo.noIndex },
+  "home": *[_type == "homepage"][0] { "noIndex": seo.noIndex },
+  "contact": *[_type == "contactPage"][0] { "noIndex": seo.noIndex },
   "services": ${serviceWithSlug} | order(slug.current asc, _id asc) {
     "slug": slug.current,
-    _updatedAt,
     "noIndex": seo.noIndex
   }
 }`

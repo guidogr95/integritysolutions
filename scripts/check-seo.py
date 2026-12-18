@@ -136,7 +136,8 @@ def run_checks(origin, preview):
     for url, entry in zip(urls, entries, strict=True):
         assert url in commercial_urls or urlsplit(url).path.startswith("/servicios/"), url
         last_modified = entry.findtext("{*}lastmod")
-        assert url not in commercial_urls or last_modified, url
+        assert not urlsplit(url).query and not urlsplit(url).fragment, url
+        assert last_modified != "", url
         if last_modified:
             datetime.fromisoformat(last_modified.replace("Z", "+00:00"))
 
