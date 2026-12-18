@@ -3,11 +3,9 @@
 import { headers } from 'next/headers'
 import { Resend } from 'resend'
 
-export interface ContactFormState {
-  status: 'idle' | 'success' | 'error' | 'validation_error'
-  message?: string
-  fieldErrors?: Partial<Record<'name' | 'phone' | 'email' | 'subject' | 'message', string>>
-}
+import { processContact, type ContactFormState } from '@/lib/contact-request'
+
+export type { ContactFormState }
 
 // Simple in-memory rate limiter (per IP, per process — resets on redeploy)
 // For production, use a persistent store (Redis/Upstash) or an edge middleware.
@@ -36,51 +34,5 @@ export async function submitContactForm(
     }
   }
 
-  // Extract fields
-  const name = (formData.get('name') as string | null)?.trim() ?? ''
-  const phone = (formData.get('phone') as string | null)?.trim() ?? ''
-  const email = (formData.get('email') as string | null)?.trim() ?? ''
-  const subject = (formData.get('subject') as string | null)?.trim() ?? ''
-  const message = (formData.get('message') as string | null)?.trim() ?? ''
-
-  // Server-side validation
-  const fieldErrors: ContactFormState['fieldErrors'] = {}
-
-  if (!name || name.length < 2) fieldErrors.name = 'Ingresa tu nombre completo.'
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    fieldErrors.email = 'Ingresa un correo electrónico válido.'
-  if (!subject) fieldErrors.subject = 'Selecciona un tema.'
-  if (!message || message.length < 10)
-    fieldErrors.message = 'El mensaje debe tener al menos 10 caracteres.'
-
-  if (Object.keys(fieldErrors).length > 0) {
-    return { status: 'validation_error', fieldErrors }
-  }
-
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY)
-    await resend.emails.send({
-      from: 'Formulario Web <noreply@integritysolutions.ec>',
-      to: 'vguevara@integritysolutions.ec',
-      replyTo: email,
-      subject: `[Formulario] ${subject} — ${name}`,
-      text: `Nombre: ${name}\nTeléfono: ${phone}\nEmail: ${email}\nAsunto: ${subject}\n\n${message}`,
-      html: `<p><strong>Nombre:</strong> ${name}</p>
-<p><strong>Teléfono:</strong> ${phone}</p>
-<p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-<p><strong>Asunto:</strong> ${subject}</p>
-<hr>
-<p>${message.replace(/\n/g, '<br>')}</p>`,
-    })
-  } catch {
-    return {
-      status: 'error',
-      message: 'No se pudo enviar el mensaje. Intenta de nuevo o contáctanos por WhatsApp.',
-    }
-  }
-
-  return {
-    status: 'success',
-    message: '¡Mensaje enviado! Nos pondremos en contacto contigo pronto.',
-  }
+  return processContact(formData, mail => new Resend(process.env.RESEND_API_KEY).emails.send(mail))
 }
