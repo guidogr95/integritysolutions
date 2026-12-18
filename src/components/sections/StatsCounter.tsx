@@ -49,6 +49,9 @@ function AnimatedStat({ stat, index, textClass, labelClass, inView }: AnimatedSt
   const { value: targetValue, suffix, prefix } = parseStatNumber(raw)
   const count = useMotionValue(targetValue)
   const reduced = useReducedMotion()
+  // Two long figures overlap in the existing narrow three-column grid.
+  const abbreviate = targetValue >= 1000 && targetValue % 100 === 0
+  const compact = useTransform(count, latest => String(Math.round(latest / 100) / 10).replace('.', ',') + 'k')
   const rounded = useTransform(count, (latest) => formatNumber(latest, raw))
 
   useEffect(() => {
@@ -75,7 +78,8 @@ function AnimatedStat({ stat, index, textClass, labelClass, inView }: AnimatedSt
     >
       <p className="font-heading font-extrabold text-white leading-none tracking-tight text-[3.375rem] sm:text-6xl lg:text-7xl">
         {prefix}
-        <motion.span>{rounded}</motion.span>
+        <motion.span className={abbreviate ? 'sm:max-lg:hidden' : undefined}>{rounded}</motion.span>
+        {abbreviate && <motion.span className="hidden sm:max-lg:inline">{compact}</motion.span>}
         {suffix && (
           <span className={suffix.includes('+') ? 'text-[#F78F1E]' : ''}>{suffix}</span>
         )}

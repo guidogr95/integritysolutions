@@ -89,6 +89,26 @@ const corrections = new Map([
     'Procedimiento estandarizado que cumple los protocolos internacionales de la APA',
     'Alcance del procedimiento definido según el propósito de cada evaluación',
   ],
+  [
+    'Sí. En Ecuador, la aplicación del polígrafo está permitida en procesos de preempleo y en investigaciones internas corporativas, siempre que exista consentimiento informado y escrito del evaluado. Nuestros protocolos cumplen con la legislación ecuatoriana vigente y los estándares internacionales de la American Polygraph Association (APA).',
+    'Antes de solicitar una prueba, consulte con su asesoría jurídica si procede para el cargo y la finalidad previstos. Revise con el equipo cómo se informa a la persona evaluada, cómo se documenta su consentimiento y qué uso se dará al informe.',
+  ],
+  [
+    'Los informes son entregados exclusivamente al responsable designado por la empresa contratante, mediante canales seguros. Ningún resultado es compartido con terceros sin autorización expresa. Nuestros profesionales están sujetos a estrictos acuerdos de confidencialidad y el manejo de datos cumple con la Ley Orgánica de Protección de Datos Personales del Ecuador.',
+    'El informe se dirige al responsable designado por la empresa. Al coordinar la evaluación, confirme el canal de entrega, quién podrá acceder a los resultados y durante cuánto tiempo se conservarán. Para cotizar, evite incluir expedientes o datos personales de candidatos.',
+  ],
+  [
+    'Sí. Además de los procesos de preempleo, aplicamos exámenes poligráficos en investigaciones de fraude, robo, filtración de información, y otras situaciones donde es necesario establecer la verdad dentro de un equipo de trabajo. Esta modalidad también cuenta con protocolos de consentimiento y cumple la misma rigurosidad técnica que los procesos de contratación.',
+    'Sí. Las pruebas de rutina se dirigen a personal activo. Si se investiga un incidente concreto, indique el objetivo de la evaluación sin enviar nombres ni detalles sensibles por el formulario. Consulte primero si la prueba es adecuada para el caso.',
+  ],
+  [
+    'AMITAI® es un test psicométrico desarrollado y validado en 16 países para evaluar la propensión a la deshonestidad laboral. A diferencia de los tests de personalidad genéricos, fue diseñado específicamente para contextos corporativos y mide factores de riesgo concretos: tendencia al fraude, robo, falsedad en el historial y actitud ante las normas. Es especialmente útil para puestos con acceso a información sensible, manejo de dinero o posiciones de confianza.',
+    'AMITAI® Honestidad es un test de integridad laboral en línea. Explora actitudes ante las normas y situaciones de riesgo en el trabajo. El informe puede orientar la entrevista y debe interpretarse junto con las demás fuentes del proceso de selección.',
+  ],
+  [
+    'Puede contactarnos directamente por WhatsApp, por teléfono o a través del formulario de contacto en este sitio. Le responderemos en un plazo máximo de 24 horas hábiles con una propuesta adaptada a sus necesidades y el tamaño de su empresa.',
+    'Indique qué servicio necesita, la ciudad, el número de personas y las fechas previstas. Puede usar el formulario de contacto, el teléfono o WhatsApp. Para esta primera consulta no necesitamos datos de los candidatos.',
+  ],
 ])
 
 export function reviewedCopy(text: string): string

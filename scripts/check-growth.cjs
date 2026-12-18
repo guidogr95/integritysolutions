@@ -124,13 +124,13 @@ test('counters animate on entry, with final values retained for reduced motion',
     await page.evaluate(() => document.fonts.ready)
     await count.evaluate(el => {
       window.samples = []
-      new MutationObserver(() => window.samples.push(el.textContent)).observe(el, {
+      new MutationObserver(() => window.samples.push(el.innerText)).observe(el, {
         childList: true, characterData: true, subtree: true,
       })
       el.scrollIntoView({ behavior: 'instant', block: 'center' })
     })
     await page.waitForTimeout(2600)
-    assert.equal(await count.textContent(), '50,000+')
+    assert.equal(await count.innerText(), '50,000+')
     assert.equal(await page.evaluate(() => window.samples.some(n => n !== '50,000+')), reducedMotion === 'no-preference')
     await page.close()
   }
@@ -169,6 +169,37 @@ test('direct quotes keep their service before hydration and header links preserv
     await page.waitForURL(url + '#cotizacion')
     assert.equal(await message.inputValue(), 'Prueba local sin envío')
     assert.equal(await page.locator('#subject').inputValue(), 'Cotización')
+    await page.close()
+  }
+})
+
+test('tablet counter figures stay separated and FAQ links open below the header', async t => {
+  const browser = await launch(t)
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await browser.newPage({ javaScriptEnabled, reducedMotion: 'reduce' })
+    page.setDefaultTimeout(6000)
+    await page.goto(origin + '/')
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [640, 720, 768, 1024]) {
+      await page.setViewportSize({ width, height: 900 })
+      const boxes = await page.locator('section[aria-label="Estadísticas"] ul:first-child li p:first-child').evaluateAll(els =>
+        els.map(el => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const { left, right } = range.getBoundingClientRect()
+          return { left, right }
+        }))
+      assert.equal(boxes.length, 3)
+      assert.ok(boxes[0].right < boxes[1].left && boxes[1].right < boxes[2].left, String(width))
+    }
+    await page.goto(origin + '/servicios/amitai-honestidad')
+    await page.locator('summary').last().click()
+    await page.locator('a[href$="#alcance"]').click()
+    await page.waitForURL(origin + '/servicios/integrity-report#alcance')
+    await page.waitForTimeout(1600)
+    const answer = await page.locator('details[open] #alcance').boundingBox()
+    const header = await page.locator('body header').first().boundingBox()
+    assert.ok(answer && answer.y >= header.y + header.height && answer.y < 900)
     await page.close()
   }
 })
