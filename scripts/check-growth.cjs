@@ -16,7 +16,9 @@ test('public pages expose linked entities, real contact channels and visible HTM
   const links = new Set()
   const ids = new Map()
   for (const path of paths) {
-    const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' })
+    // CSS can arrive after DOMContentLoaded on a remote preview. Both
+    // responsive variants are in the HTML, only one is visible after load.
+    const response = await page.goto(origin + path, { waitUntil: 'load' })
     assert.equal(response.status(), 200)
     const graph = (await page.locator('script[type="application/ld+json"]').allTextContents())
       .flatMap(s => { const node = JSON.parse(s); return node['@graph'] ?? node })
