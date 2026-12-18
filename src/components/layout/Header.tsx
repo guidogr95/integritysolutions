@@ -56,8 +56,8 @@ export function Header({ siteSettings }: HeaderProps) {
           )}
         </Link>
 
-        <Navigation reportsAccessUrl={siteSettings?.reportsAccessUrl} />
-        <MobileMenu reportsAccessUrl={siteSettings?.reportsAccessUrl} />
+        <Navigation />
+        <MobileMenu />
       </Container>
     </header>
   )

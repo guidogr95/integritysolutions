@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
+import { serviceNavigation } from '@/lib/service-navigation'
 import Link from 'next/link'
 import { X, Menu, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -11,11 +13,8 @@ const services = [
   { label: 'AMITAI® Honestidad', href: '/servicios/amitai-honestidad' },
 ]
 
-interface NavigationProps {
-  reportsAccessUrl?: string
-}
-
-export function Navigation({ reportsAccessUrl }: NavigationProps) {
+export function Navigation() {
+  const quote = serviceNavigation(usePathname())
   const [servicesOpen, setServicesOpen] = useState(false)
   const dropdownRef = useRef<HTMLLIElement>(null)
 
@@ -41,7 +40,12 @@ export function Navigation({ reportsAccessUrl }: NavigationProps) {
           </Link>
         </li>
 
-        <li ref={dropdownRef} className="relative">
+        <li ref={dropdownRef} className="relative" onKeyDown={e => {
+          if (e.key === 'Escape') {
+            setServicesOpen(false)
+            dropdownRef.current?.querySelector('button')?.focus()
+          }
+        }}>
           <button
             aria-expanded={servicesOpen}
             aria-haspopup="true"
@@ -77,7 +81,7 @@ export function Navigation({ reportsAccessUrl }: NavigationProps) {
 
         <li className="ml-3 flex items-center gap-2">
           <Link
-            href="/contacto"
+            href={quote.href}
             className="px-4 py-2.5 rounded-lg text-sm font-bold bg-[#F78F1E] text-white hover:bg-[#e07e10] transition-colors duration-150"
           >
             Solicitar evaluación
@@ -98,22 +102,29 @@ export function Navigation({ reportsAccessUrl }: NavigationProps) {
 // Mobile Menu
 // ---------------------------------------------------------------------------
 
-interface MobileMenuProps {
-  reportsAccessUrl?: string
-}
-
-export function MobileMenu({ reportsAccessUrl }: MobileMenuProps) {
+export function MobileMenu() {
+  const quote = serviceNavigation(usePathname())
+  const trigger = useRef<HTMLButtonElement>(null)
+  const close = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [servicesOpen, setServicesOpen] = useState(false)
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!open) return
+    const prior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    close.current?.focus({ preventScroll: true })
+    const button = trigger.current
+    return () => {
+      document.body.style.overflow = prior
+      button?.focus({ preventScroll: true })
+    }
   }, [open])
 
   return (
     <div className="lg:hidden">
       <button
+        ref={trigger}
         aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -132,6 +143,19 @@ export function MobileMenu({ reportsAccessUrl }: MobileMenuProps) {
 
       <div
         role="dialog"
+        inert={!open}
+        aria-modal="true"
+        onKeyDown={e => {
+          if (e.key === 'Escape') setOpen(false)
+          if (e.key !== 'Tab') return
+          const controls = e.currentTarget.querySelectorAll<HTMLElement>('button, a[href]')
+          const first = controls[0]
+          const last = controls[controls.length - 1]
+          if (e.target === (e.shiftKey ? first : last)) {
+            e.preventDefault()
+            ;(e.shiftKey ? last : first).focus()
+          }
+        }}
         aria-label="Menú de navegación"
         className={cn(
           'fixed top-0 right-0 z-50 h-full w-80 bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
@@ -141,6 +165,7 @@ export function MobileMenu({ reportsAccessUrl }: MobileMenuProps) {
         <div className="flex items-center justify-between px-6 h-[72px] border-b border-[#E8E8E6]">
           <span className="font-heading font-bold text-[#032D51] text-base">Menú</span>
           <button
+            ref={close}
             aria-label="Cerrar menú"
             onClick={() => setOpen(false)}
             className="p-1.5 rounded-lg text-[#6B6B6B] hover:bg-[#F9F9F7] hover:text-[#032D51] transition-colors"
@@ -192,7 +217,7 @@ export function MobileMenu({ reportsAccessUrl }: MobileMenuProps) {
 
             <li className="pt-2">
               <Link
-                href="/contacto"
+                href={quote.href}
                 onClick={() => setOpen(false)}
                 className="block w-full text-center px-4 py-3 rounded-xl text-sm font-bold bg-[#F78F1E] text-white hover:bg-[#e07e10] transition-colors"
               >
