@@ -2,7 +2,7 @@
 
 import { quoteMessage, whatsappUrl } from '@/lib/contact'
 
-import { Suspense, useActionState } from 'react'
+import { useActionState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useFormStatus } from 'react-dom'
 import { Button } from '@/components/ui/Button'
@@ -27,12 +27,9 @@ function SubmitButton() {
 }
 
 export function ContactForm(props: ContactFormProps) {
-  // Keep a usable form while navigation resolves the selected service.
-  return (
-    <Suspense fallback={<FormFields {...props} />}>
-      <ServiceContactForm {...props} />
-    </Suspense>
-  )
+  // Contact is rendered per request. A Suspense fallback here would also
+  // emit a generic second form for visitors without JavaScript.
+  return <ServiceContactForm {...props} />
 }
 
 function ServiceContactForm(props: ContactFormProps) {
