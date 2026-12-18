@@ -1,3 +1,4 @@
+import { WebPage } from '@/components/seo/WebPage'
 import { companyYears } from '@/lib/homepage'
 import type { Metadata } from 'next'
 import { getSiteSettings, getHomepage, getAllServices, getClientLogos } from '@/lib/sanity/queries'
@@ -55,6 +56,7 @@ export default async function HomePage() {
   const years = companyYears()
   return (
     <>
+      <WebPage path="/" name={siteSettings.companyName} />
       <Hero hero={homepage?.hero} years={years} />
 
       <AboutSection

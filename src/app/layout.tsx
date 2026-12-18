@@ -71,6 +71,14 @@ function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        '@id': SITE_ORIGIN + '/#website',
+        name,
+        url: SITE_ORIGIN + '/',
+        inLanguage: 'es-EC',
+        publisher: { '@id': ORGANIZATION_ID },
+      },
+      {
         '@type': 'Organization',
         '@id': ORGANIZATION_ID,
         name,
@@ -78,7 +86,14 @@ function buildOrganizationJsonLd(siteSettings: SiteSettingsData | null) {
         logo: siteSettings?.logo?.asset?._ref
           ? urlForImage(siteSettings.logo).width(600).url()
           : undefined,
-        email: siteSettings?.email || undefined,
+        email: siteSettings?.emails?.length ? siteSettings.emails : siteSettings?.email || undefined,
+        contactPoint: siteSettings?.emails?.map(email => ({
+          '@type': 'ContactPoint',
+          contactType: 'Información comercial',
+          email,
+          areaServed: 'EC',
+          availableLanguage: 'es',
+        })),
         sameAs: socialProfiles?.length ? socialProfiles : undefined,
         location: offices.length ? offices.map((office) => ({ '@id': office['@id'] })) : undefined,
       },

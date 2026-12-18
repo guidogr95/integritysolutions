@@ -1,3 +1,4 @@
+import { WebPage } from '@/components/seo/WebPage'
 import type { Metadata } from 'next'
 import { Mail, Phone } from 'lucide-react'
 import { getContactPage, getSiteSettings } from '@/lib/sanity/queries'
@@ -39,6 +40,7 @@ export default async function ContactoPage() {
 
   return (
     <>
+      <WebPage path="/contacto" name={contactPage?.heading ?? 'Contáctanos'} />
       {/* Page hero */}
       <section className="relative bg-[#032D51] py-20 lg:py-28 overflow-hidden">
         {/* Decorative background grid */}
