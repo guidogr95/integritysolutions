@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Integrity Solutions',
     short_name: 'Integrity Solutions',
     description:
-      'Evaluación de integridad del talento humano en Ecuador. Polígrafo, Integrity Report, AMITAI y Seguridad Vial.',
+      'Evaluación de integridad del talento humano en Ecuador. Polígrafo, Integrity Report y AMITAI® Honestidad.',
     start_url: '/',
     display: 'browser',
     background_color: '#ffffff',
@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       {
         src: '/icon.png',
-        sizes: 'any',
+        sizes: '32x32',
         type: 'image/png',
       },
     ],

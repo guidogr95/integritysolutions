@@ -14,10 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
   ])
 
   const seo = contactPage?.seo
+  const title = seo?.metaTitle?.trim()
 
   return buildPageMetadata({
     path: '/contacto',
-    title: seo?.metaTitle?.trim() || 'Contacto y cotizaciones',
+    title: title && title !== 'Contacto | Integrity Solutions Ecuador'
+      ? title : 'Contacto y cotizaciones en Quito y Guayaquil',
     description: seo?.metaDescription?.trim() ||
       'Solicite una cotización de pruebas poligráficas, verificación de antecedentes o evaluación de integridad. Atención en Quito y Guayaquil.',
     noIndex: seo?.noIndex,
