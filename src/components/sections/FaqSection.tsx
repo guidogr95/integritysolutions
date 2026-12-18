@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Plus, Minus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Container } from '@/components/ui/Container'
@@ -47,7 +47,7 @@ const fallbackFaqs: FaqItemData[] = [
     _key: '6',
     question: '¿En qué sectores trabajan habitualmente?',
     answer:
-      'Trabajamos con empresas de todos los sectores: banca y finanzas, logística y transporte, retail, tecnología, salud, manufactura y sector público. Nuestros servicios se adaptan a los requisitos específicos de cada industria — por ejemplo, para empresas con flotas contamos con programas de Seguridad Vial certificados por SETEC, y para entidades financieras aplicamos protocolos reforzados de verificación de antecedentes.',
+      'Trabajamos con empresas de banca y finanzas, logística y transporte, comercio, tecnología, salud, manufactura y el sector público. Antes de cotizar, indique el cargo y qué necesita evaluar.',
   },
   {
     _key: '7',
@@ -61,8 +61,14 @@ function StaticColumn({ className, children }: React.ComponentProps<typeof FadeI
   return <div className={className}>{children}</div>
 }
 
+// Native details work before hydration. Keep the existing animated home accordion with JS.
+const subscribe = () => () => {}
+const onClient = () => true
+const onServer = () => false
+
 export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
   const [openKey, setOpenKey] = useState<string | null>(null)
+  const hydrated = useSyncExternalStore(subscribe, onClient, onServer)
   const Column = serviceIntroduction ? StaticColumn : FadeInSection
   const faqs = items && items.length > 0 ? items : fallbackFaqs
 
@@ -126,7 +132,7 @@ export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
                   </p>
                 )
 
-                if (serviceIntroduction) {
+                if (serviceIntroduction || !hydrated) {
                   return (
                     <div key={faq._key} role="listitem">
                       <details name="service-faq" className="group/faq">
