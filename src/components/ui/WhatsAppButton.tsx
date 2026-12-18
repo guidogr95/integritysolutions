@@ -1,5 +1,6 @@
 'use client'
 
+import { serviceNavigation } from '@/lib/service-navigation'
 import { whatsappUrl } from '@/lib/contact'
 
 import { useState, useEffect } from 'react'
@@ -27,7 +28,7 @@ export function WhatsAppButton({ phoneNumber }: WhatsAppButtonProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [isContactPage])
 
-  const waHref = whatsappUrl(phoneNumber)
+  const waHref = whatsappUrl(phoneNumber, serviceNavigation(pathname).message)
 
   if (isContactPage) return null
 
@@ -36,6 +37,7 @@ export function WhatsAppButton({ phoneNumber }: WhatsAppButtonProps) {
       href={waHref}
       target="_blank"
       rel="noopener noreferrer"
+      tabIndex={visible ? 0 : -1}
       aria-label="Contactar por WhatsApp"
       className={[
         'fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20',

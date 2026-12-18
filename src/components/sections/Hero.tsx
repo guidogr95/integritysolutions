@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Container } from '@/components/ui/Container'
-import { urlForImage } from '@/lib/sanity/image'
-import type { HeroData, SiteSettingsData } from '@/lib/sanity/types'
+import { heroDestination } from '@/lib/homepage'
+import type { HeroData } from '@/lib/sanity/types'
 
 // Shared expo-out ease
 const ease = [0.22, 1, 0.36, 1] as const
@@ -30,12 +30,10 @@ const statsVariants = {
 
 interface HeroProps {
   hero?: HeroData
-  siteSettings: SiteSettingsData
+  years: number
 }
 
-export function Hero({ hero, siteSettings }: HeroProps) {
-  const foundedYear = siteSettings?.companyFoundedYear ?? 2003
-  const yearsExperience = new Date().getFullYear() - foundedYear
+export function Hero({ hero, years }: HeroProps) {
 
   // TODO: upload a proper hero image in Sanity Studio (Homepage → Hero → Background Image).
   // The current Sanity asset is only 192×197px and renders blurry when stretched.
@@ -45,11 +43,11 @@ export function Hero({ hero, siteSettings }: HeroProps) {
   const heading = hero?.heading ?? 'Sepa con certeza\nquién trabaja\ncon usted'
 
   // Use only the first sentence of the description to keep hero tight
-  const rawDesc = hero?.description ?? 'Evaluaciones certificadas de integridad del talento humano — respaldadas por APA, AIPP y ASIS. Más de una década protegiendo organizaciones ecuatorianas.'
+  const rawDesc = hero?.description ?? 'Evaluaciones de integridad laboral para empresas en Ecuador, con oficinas en Quito y Guayaquil.'
   const subtext = rawDesc.includes('.') ? rawDesc.split('.')[0] + '.' : rawDesc
 
   const ctaText = hero?.ctaText ?? 'Conocer nuestros servicios'
-  const ctaHref = hero?.ctaHref ?? '#nosotros'
+  const ctaHref = heroDestination(ctaText, hero?.ctaHref)
 
   return (
     <section
@@ -107,7 +105,7 @@ export function Hero({ hero, siteSettings }: HeroProps) {
           <h1 className="font-heading font-extrabold text-white leading-[1.0] tracking-tight mb-6 text-5xl sm:text-6xl lg:text-7xl">
             {heading.split('\n').map((line, i) => (
               <motion.span key={i} variants={itemVariants} className="block">
-                {line}
+                {i > 0 && ' '}{line}
               </motion.span>
             ))}
           </h1>
@@ -129,12 +127,12 @@ export function Hero({ hero, siteSettings }: HeroProps) {
               Solicitar evaluación
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
-            <Link
+            <a
               href={ctaHref}
               className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl font-heading font-bold text-sm border border-white/25 text-white hover:bg-white/10 hover:border-white/40 transition-colors duration-200"
             >
               {ctaText}
-            </Link>
+            </a>
           </motion.div>
         </motion.div>
       </Container>
@@ -144,7 +142,7 @@ export function Hero({ hero, siteSettings }: HeroProps) {
         variants={statsVariants}
         initial="hidden"
         animate="visible"
-        className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 border-t border-white/10"
       >
         <Container>
           <ul
@@ -159,12 +157,12 @@ export function Hero({ hero, siteSettings }: HeroProps) {
             <li aria-hidden className="hidden sm:block w-px bg-white/15" />
             <li>
               <p className="font-heading font-extrabold text-white text-xl leading-none">150<span className="text-[#F78F1E]">+</span></p>
-              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Clientes corporativos</p>
+              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Clientes<span className="hidden sm:inline"> corporativos</span></p>
             </li>
             <li aria-hidden className="hidden sm:block w-px bg-white/15" />
             <li>
-              <p className="font-heading font-extrabold text-white text-xl leading-none">{yearsExperience}<span className="text-[#F78F1E]">+</span></p>
-              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Años de experiencia</p>
+              <p className="font-heading font-extrabold text-white text-xl leading-none">{years}<span className="text-[#F78F1E]">+</span></p>
+              <p className="text-white/45 text-xs mt-1 uppercase tracking-widest">Años<span className="hidden sm:inline"> de trayectoria</span></p>
             </li>
           </ul>
         </Container>

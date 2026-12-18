@@ -1,3 +1,4 @@
+import { reviewedCopy } from './reviewed-copy'
 import { sanityFetch as _sanityFetch } from './live'
 import { client } from './client'
 import { applyContactOverrides } from './contact-overrides'
@@ -143,7 +144,14 @@ export async function getHomepage(): Promise<HomepageData> {
     query: homepageQuery,
     tags: ['homepage'],
   })
-  return data
+  if (!data) return data
+  const { hero, aboutText, faqItems } = data
+  return {
+    ...data,
+    hero: hero && { ...hero, description: reviewedCopy(hero.description) },
+    aboutText: aboutText?.split('\n\n').map(paragraph => reviewedCopy(paragraph)).join('\n\n'),
+    faqItems: faqItems?.map(item => ({ ...item, answer: reviewedCopy(item.answer) })),
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -163,7 +171,7 @@ export async function getAllServices(): Promise<ServiceListItem[]> {
     query: allServicesQuery,
     tags: ['service'],
   })
-  return data
+  return data.map(item => ({ ...item, shortDescription: reviewedCopy(item.shortDescription) }))
 }
 
 const serviceQuery = groq`*[_type == "service" && slug.current == $slug] | order(_id asc) [0] {
@@ -195,11 +203,20 @@ const serviceQuery = groq`*[_type == "service" && slug.current == $slug] | order
 export async function getService(slug: string): Promise<ServiceData> {
   // Use client.fetch for parameterized queries — defineLive's sanityFetch
   // does not forward params to the GROQ runtime in next-sanity v12
-  return publishedClient.fetch<ServiceData>(
+  const data = await publishedClient.fetch<ServiceData>(
     serviceQuery,
     { slug },
     { next: { tags: [`service:${slug}`, 'service'] } },
   )
+  if (!data) return data
+  const { seo, benefits } = data
+  return {
+    ...data,
+    description: reviewedCopy(data.description),
+    shortDescription: reviewedCopy(data.shortDescription),
+    benefits: benefits?.map(benefit => ({ ...benefit, title: reviewedCopy(benefit.title) })),
+    seo: seo && { ...seo, metaDescription: reviewedCopy(seo.metaDescription) },
+  }
 }
 
 const publishedClient = client.withConfig({ useCdn: false, perspective: 'published' })
@@ -217,16 +234,14 @@ export async function getAllServiceSlugs(): Promise<Array<{ slug: { current: str
 }
 
 type SitemapDocument = {
-  _updatedAt?: string
   noIndex?: boolean
 }
 
 const sitemapQuery = groq`{
-  "home": *[_type == "homepage"][0] { _updatedAt, "noIndex": seo.noIndex },
-  "contact": *[_type == "contactPage"][0] { _updatedAt, "noIndex": seo.noIndex },
+  "home": *[_type == "homepage"][0] { "noIndex": seo.noIndex },
+  "contact": *[_type == "contactPage"][0] { "noIndex": seo.noIndex },
   "services": ${serviceWithSlug} | order(slug.current asc, _id asc) {
     "slug": slug.current,
-    _updatedAt,
     "noIndex": seo.noIndex
   }
 }`

@@ -6,36 +6,9 @@ interface TestimonialsSectionProps {
   testimonials?: TestimonialData[]
 }
 
-const fallbackTestimonials: TestimonialData[] = [
-  {
-    _key: '1',
-    quote:
-      'Gracias a Integrity Solutions identificamos inconsistencias críticas en el perfil de tres candidatos a puestos financieros que, de no haber sido detectadas, habrían representado un riesgo significativo para nuestra organización. El proceso fue profesional, ágil y completamente confidencial.',
-    authorRole: 'Director de Recursos Humanos',
-    authorCompany: 'Empresa del sector bancario',
-    isAnonymized: true,
-  },
-  {
-    _key: '2',
-    quote:
-      'Llevamos más de cinco años trabajando con ellos para el proceso de preempleo de nuestros conductores y operadores logísticos. La combinación de polígrafo y verificación de antecedentes nos ha permitido reducir considerablemente los incidentes internos.',
-    authorRole: 'Gerente de Seguridad',
-    authorCompany: 'Empresa del sector logístico',
-    isAnonymized: true,
-  },
-  {
-    _key: '3',
-    quote:
-      'El test AMITAI nos dio una perspectiva que la entrevista tradicional no puede ofrecer. Hemos mejorado la calidad de nuestras contrataciones y reducido la rotación en puestos de alto impacto. Lo recomendamos ampliamente para cualquier empresa que tome en serio su talento humano.',
-    authorRole: 'Gerente General',
-    authorCompany: 'Empresa del sector retail',
-    isAnonymized: true,
-  },
-]
-
 export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) {
-  const items =
-    testimonials && testimonials.length > 0 ? testimonials : fallbackTestimonials
+  if (!testimonials?.length) return null
+  const items = testimonials
 
   return (
     <section

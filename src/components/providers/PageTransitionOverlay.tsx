@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'motion/react'
 
@@ -11,26 +11,25 @@ import { motion, AnimatePresence } from 'motion/react'
  */
 export function PageTransitionOverlay() {
   const pathname = usePathname()
-  const [barKey, setBarKey] = useState(0)
+  const [previous, setPrevious] = useState(pathname)
   const [visible, setVisible] = useState(false)
-  const isFirst = useRef(true)
+
+  if (previous !== pathname) {
+    setPrevious(pathname)
+    setVisible(true)
+  }
 
   useEffect(() => {
-    if (isFirst.current) {
-      isFirst.current = false
-      return
-    }
-    setBarKey((k) => k + 1)
-    setVisible(true)
+    if (!visible) return
     const t = setTimeout(() => setVisible(false), 700)
     return () => clearTimeout(t)
-  }, [pathname])
+  }, [pathname, visible])
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          key={barKey}
+          key={pathname}
           aria-hidden
           className="fixed top-0 left-0 right-0 z-[9999] h-[3px] origin-left pointer-events-none"
           style={{ backgroundColor: '#F78F1E' }}
@@ -46,5 +45,3 @@ export function PageTransitionOverlay() {
     </AnimatePresence>
   )
 }
-
-      {/* Single panel: sweeps up to cover, holds briefly, sweeps up to reveal */}

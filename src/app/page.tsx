@@ -1,3 +1,5 @@
+import { WebPage } from '@/components/seo/WebPage'
+import { companyYears } from '@/lib/homepage'
 import type { Metadata } from 'next'
 import { getSiteSettings, getHomepage, getAllServices, getClientLogos } from '@/lib/sanity/queries'
 import { buildPageMetadata } from '@/lib/seo'
@@ -15,6 +17,8 @@ import { IndustriesSection } from '@/components/sections/IndustriesSection'
 import { HowWeWork } from '@/components/sections/HowWeWork'
 import { FaqSection } from '@/components/sections/FaqSection'
 
+export const revalidate = 86400
+
 export async function generateMetadata(): Promise<Metadata> {
   const [homepage, siteSettings] = await Promise.all([getHomepage(), getSiteSettings()])
   const seo = homepage?.seo
@@ -22,13 +26,13 @@ export async function generateMetadata(): Promise<Metadata> {
   // The current CMS title was saved with its last word truncated.
   const title = cmsTitle && cmsTitle !== 'Integrity Solutions | Evaluación de Integridad de Talento H'
     ? cmsTitle
-    : 'Evaluación de integridad en Ecuador'
+    : 'Evaluación de integridad laboral en Ecuador'
 
   const cmsDescription = seo?.metaDescription?.trim()
   const description = cmsDescription &&
     cmsDescription !== 'Empresa ecuatoriana con 18+ años evaluando la integridad del talento humano. Polígrafo, verificación de antecedentes (Integrity Report) y AMITAI® Honestidad'
     ? cmsDescription
-    : 'Pruebas poligráficas, verificación de antecedentes y evaluación de integridad para empresas en Ecuador. Oficinas en Quito y Guayaquil.'
+    : 'Compare pruebas de polígrafo, verificación de antecedentes y el test AMITAI® Honestidad para su empresa. Consulte con nuestras oficinas en Quito y Guayaquil.'
 
   return buildPageMetadata({
     path: '/',
@@ -49,11 +53,15 @@ export default async function HomePage() {
     getClientLogos(),
   ])
 
+  const years = companyYears()
   return (
     <>
-      <Hero hero={homepage?.hero} siteSettings={siteSettings} />
+      <WebPage path="/" name={siteSettings.companyName} />
+      <Hero hero={homepage?.hero} years={years} />
 
       <AboutSection
+        years={years}
+        serviceCount={services.length}
         aboutHeading={homepage?.aboutHeading}
         aboutText={homepage?.aboutText}
         aboutImage={homepage?.aboutImage}
@@ -64,7 +72,7 @@ export default async function HomePage() {
         certifications={homepage?.certifications}
       />
 
-      <StatsCounter stats={homepage?.stats} />
+      <StatsCounter years={years} stats={homepage?.stats} />
 
       <TestimonialsSection testimonials={homepage?.testimonials} />
 

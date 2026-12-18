@@ -9,10 +9,11 @@ import type { OfficeLocationData } from '@/lib/sanity/types'
 
 interface LocationMapsProps {
   offices?: OfficeLocationData[]
+  initialTab?: number
 }
 
-export function LocationMaps({ offices }: LocationMapsProps) {
-  const [activeTab, setActiveTab] = useState(0)
+export function LocationMaps({ offices, initialTab = 0 }: LocationMapsProps) {
+  const [activeTab, setActiveTab] = useState(initialTab)
 
   useEffect(() => {
     if (!offices) return
@@ -45,7 +46,17 @@ export function LocationMaps({ offices }: LocationMapsProps) {
               role="tab"
               id={`tab-${office._key}`}
               aria-selected={i === activeTab}
-              aria-controls={`panel-${office._key}`}
+              aria-controls={i === activeTab ? `panel-${office._key}` : undefined}
+              tabIndex={i === activeTab ? 0 : -1}
+              onKeyDown={event => {
+                const next = event.key === 'ArrowRight' ? i + 1 : event.key === 'ArrowLeft' ? i - 1
+                  : event.key === 'Home' ? 0 : event.key === 'End' ? offices.length - 1 : null
+                if (next === null) return
+                event.preventDefault()
+                const index = (next + offices.length) % offices.length
+                setActiveTab(index)
+                document.getElementById(`tab-${offices[index]._key}`)?.focus()
+              }}
               onClick={() => setActiveTab(i)}
               className={cn(
                 'px-5 py-2.5 rounded-[6px] text-sm font-semibold transition-colors duration-150',
@@ -102,7 +113,7 @@ export function LocationMaps({ offices }: LocationMapsProps) {
                 width="100%"
                 height="100%"
                 loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+                referrerPolicy="strict-origin-when-cross-origin"
                 className="w-full h-full border-0"
               />
             </div>

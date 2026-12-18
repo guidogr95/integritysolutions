@@ -4,18 +4,21 @@ import { urlForImage } from '@/lib/sanity/image'
 import { FadeInSection } from '@/components/ui/Motion'
 import type { HomepageData } from '@/lib/sanity/types'
 
-type Props = Pick<HomepageData, 'aboutHeading' | 'aboutText' | 'aboutImage'>
+type Props = Pick<HomepageData, 'aboutHeading' | 'aboutText' | 'aboutImage'> & { years: number; serviceCount: number }
 
-export function AboutSection({ aboutHeading, aboutText, aboutImage }: Props) {
+export function AboutSection({ aboutHeading, aboutText, aboutImage, years, serviceCount }: Props) {
   const imageUrl = aboutImage
     ? urlForImage(aboutImage).width(900).height(1100).quality(90).url()
     : 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=900&q=85'
 
+  const heading = aboutHeading === '18 años construyendo organizaciones más seguras'
+    ? `${years} años construyendo organizaciones más seguras`
+    : aboutHeading
   const paragraphs = aboutText
-    ? aboutText.split('\n\n').filter(Boolean)
+    ? aboutText.replace('Con más de 18 años de trayectoria,', `Con más de ${years} años de trayectoria,`).split('\n\n').filter(Boolean)
     : [
-        'Somos la empresa ecuatoriana de referencia en evaluación de integridad del talento humano. Con más de 18 años de trayectoria, ayudamos a organizaciones del sector privado y público a tomar decisiones de contratación fundamentadas, prevenir el fraude interno y reducir los riesgos derivados del talento humano.',
-        'Nuestros profesionales cuentan con certificaciones internacionales de la American Polygraph Association (APA), la Asociación Internacional de Profesionales en Poligrafía (AIPP) y ASIS International — los mismos estándares que exigen las empresas más exigentes del mundo.',
+        `Somos la empresa ecuatoriana de referencia en evaluación de integridad del talento humano. Con más de ${years} años de trayectoria, ayudamos a organizaciones del sector privado y público a tomar decisiones de contratación fundamentadas, prevenir el fraude interno y reducir los riesgos derivados del talento humano.`,
+        'Nuestro equipo realiza pruebas de polígrafo, se encarga de la verificación de antecedentes laborales y aplica el test de integridad AMITAI® Honestidad. También puede solicitar información de estudios de seguridad prelaboral y visitas domiciliarias según las necesidades de su empresa.',
       ]
 
   return (
@@ -36,7 +39,7 @@ export function AboutSection({ aboutHeading, aboutText, aboutImage }: Props) {
             </div>
 
             <h2 className="font-heading font-extrabold text-[#032D51] text-4xl sm:text-5xl leading-tight tracking-tight mb-8">
-              {aboutHeading ?? 'Expertos en Integridad'}
+              {heading ?? 'Expertos en Integridad'}
             </h2>
 
             <div className="space-y-4">
@@ -50,16 +53,16 @@ export function AboutSection({ aboutHeading, aboutText, aboutImage }: Props) {
             {/* Quick metrics */}
             <div className="mt-10 pt-10 border-t border-[#E8E8E6] grid grid-cols-3 gap-6">
               <div>
-                <p className="font-heading font-extrabold text-[#032D51] text-3xl leading-none">18+</p>
+                <p className="font-heading font-extrabold text-[#032D51] text-3xl leading-none">{years}+</p>
                 <p className="text-[#6B6B6B] text-sm mt-1.5">Años de trayectoria</p>
               </div>
               <div>
-                <p className="font-heading font-extrabold text-[#032D51] text-3xl leading-none">4</p>
-                <p className="text-[#6B6B6B] text-sm mt-1.5">Servicios especializados</p>
+                <p className="font-heading font-extrabold text-[#032D51] text-3xl leading-none">{serviceCount}</p>
+                <p className="text-[#6B6B6B] text-sm mt-1.5">Servicios destacados</p>
               </div>
               <div>
                 <p className="font-heading font-extrabold text-[#032D51] text-3xl leading-none">150+</p>
-                <p className="text-[#6B6B6B] text-sm mt-1.5">Clientes corporativos</p>
+                <p className="text-[#6B6B6B] text-sm mt-1.5">Empresas clientes</p>
               </div>
             </div>
           </FadeInSection>

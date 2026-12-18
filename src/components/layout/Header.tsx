@@ -29,6 +29,16 @@ export function Header({ siteSettings }: HeaderProps) {
 
   return (
     <header
+      onClickCapture={event => {
+        // A click on the persistent header before the page has entered can
+        // leave the SSR title and canonical attached alongside the next ones.
+        // Keep the anchor's native navigation during that initial transition.
+        if (!(event.target instanceof Element) || !event.target.closest('a[href]')) return
+        const page = document.querySelector('main > .animate-page-enter')
+        if (page?.getAnimations().some(animation => animation.playState === 'running')) {
+          event.stopPropagation()
+        }
+      }}
       className={cn(
         'sticky top-0 z-50 bg-white transition-shadow duration-300',
         scrolled ? 'shadow-[0_1px_0_0_#E8E8E6]' : 'shadow-none',
@@ -56,8 +66,8 @@ export function Header({ siteSettings }: HeaderProps) {
           )}
         </Link>
 
-        <Navigation reportsAccessUrl={siteSettings?.reportsAccessUrl} />
-        <MobileMenu reportsAccessUrl={siteSettings?.reportsAccessUrl} />
+        <Navigation />
+        <MobileMenu />
       </Container>
     </header>
   )

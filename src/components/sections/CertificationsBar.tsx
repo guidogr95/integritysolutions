@@ -17,7 +17,7 @@ const fallbackCertifications = [
 ]
 
 export function CertificationsBar({
-  heading = 'Avalados por',
+  heading = 'Organizaciones',
   certifications,
 }: CertificationsBarProps) {
   const items =
@@ -25,13 +25,13 @@ export function CertificationsBar({
 
   return (
     <section
-      aria-label="Certificaciones"
+      aria-label="Organizaciones"
       className="py-12 lg:py-16 bg-white border-y border-[#E8E8E6]"
     >
       <Container>
         <FadeInSection y={16}>
           <p className="text-center font-heading font-bold text-[#A6A6A6] text-xs uppercase tracking-[0.2em] mb-10">
-            {heading}
+            {heading === 'Avalados por' ? 'Organizaciones' : heading}
           </p>
         </FadeInSection>
 
@@ -41,6 +41,9 @@ export function CertificationsBar({
           initialDelay={0.1}
         >
           {items.map((cert) => {
+            const url = cert.url === 'https://www.aipp.com' ? 'https://aippolygraph.org/'
+              : cert.url === 'https://www.setec.gob.ec' ? 'https://portal.trabajo.gob.ec/setec-portal-web/'
+              : cert.url
             const imageUrl =
               cert.logo ? urlForImage(cert.logo).height(160).url() : null
 
@@ -71,9 +74,9 @@ export function CertificationsBar({
 
             return (
               <StaggerItem key={cert._key} className="list-none">
-                {cert.url ? (
+                {url ? (
                   <a
-                    href={cert.url}
+                    href={url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={cert.name}

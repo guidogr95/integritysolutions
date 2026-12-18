@@ -51,12 +51,12 @@ const backgroundCheck: ServiceContent = {
     {
       _key: 'alcance',
       question: '¿Qué información se verifica con Integrity Report?',
-      answer: 'El equipo contrasta la trayectoria laboral y la formación académica con registros y referencias directas. La verificación también puede incluir antecedentes judiciales y financieros según el alcance acordado con su empresa.',
+      answer: 'En una verificación de antecedentes laborales (background check), el equipo contrasta la experiencia y las referencias laborales. Si solicita la validación de títulos académicos, indique qué formación requiere el cargo. Confirme en la cotización si corresponde revisar antecedentes judiciales o información financiera.',
     },
     {
       _key: 'entrega',
       question: '¿Cuándo recibe mi empresa el informe?',
-      answer: 'El plazo de entrega de Integrity Report es de 3 a 5 días hábiles. El responsable designado por su empresa recibe el informe confidencial con los resultados de la verificación.',
+      answer: 'El plazo de entrega de Integrity Report es de 3 a 5 días hábiles. El responsable designado recibe un informe confidencial con los resultados de las comprobaciones acordadas. Al cotizar, indique qué datos necesita corroborar para cada perfil.',
     },
     {
       _key: 'cotizacion',
@@ -68,14 +68,14 @@ const backgroundCheck: ServiceContent = {
 
 const honestyTest: ServiceContent = {
   heading: 'AMITAI® Honestidad para selección de personal',
-  searchTitle: 'Test de honestidad laboral AMITAI® en Ecuador',
+  searchTitle: 'Test de integridad laboral AMITAI® en Ecuador',
   previousTitle: 'AMITAI® Honestidad - Evaluación Psicométrica Laboral',
   introduction: 'Cómo organizar una evaluación de integridad laboral en línea para candidatos o personal activo.',
   questions: [
     {
       _key: 'modalidad',
       question: '¿Se puede aplicar el test de honestidad a varios candidatos?',
-      answer: 'Sí. La modalidad en línea permite organizar evaluaciones para grupos de candidatos. Indique el número de participantes y las fechas previstas al solicitar una cotización.',
+      answer: 'Sí. Para cotizar AMITAI® en línea, indique el tamaño del grupo y las fechas previstas. Si recibió una invitación como candidato y necesita ayuda con el acceso, consulte a la empresa que le envió la prueba.',
     },
     {
       _key: 'duracion',
@@ -85,7 +85,7 @@ const honestyTest: ServiceContent = {
     {
       _key: 'diferencias',
       question: '¿En qué se diferencia de la verificación de antecedentes?',
-      answer: 'AMITAI® Honestidad es una evaluación psicométrica de integridad laboral. Integrity Report contrasta información como la experiencia laboral y las referencias del candidato.',
+      answer: 'El test de honestidad laboral explora actitudes frente a situaciones de riesgo. Use el informe como apoyo para la entrevista junto con otras fuentes. Integrity Report permite verificar antecedentes y referencias laborales. Pregunte qué módulos incluye su cotización si también necesita evaluar aptitudes o permanencia.',
     },
   ],
 }

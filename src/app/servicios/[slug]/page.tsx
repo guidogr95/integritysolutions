@@ -1,3 +1,4 @@
+import { WebPage } from '@/components/seo/WebPage'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllServiceSlugs, getService, getSiteSettings } from '@/lib/sanity/queries'
@@ -74,6 +75,7 @@ export default async function ServicePage({ params }: PageProps) {
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
+    '@id': serviceUrl + '#breadcrumb',
     itemListElement: [
       {
         '@type': 'ListItem',
@@ -113,6 +115,7 @@ export default async function ServicePage({ params }: PageProps) {
 
   return (
     <>
+      <WebPage path={servicePath(slug)} name={heading} service />
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={serviceJsonLd} />
 

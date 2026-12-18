@@ -1,11 +1,34 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Plus, Minus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Container } from '@/components/ui/Container'
 import { FadeInSection } from '@/components/ui/Motion'
 import type { FaqItemData } from '@/lib/sanity/types'
+
+// Keep the link text identical to the editorial answer. These targets
+// are authored locally and never taken from arbitrary CMS markup.
+function answerContent(faq: FaqItemData) {
+  const links: Record<string, [string, string]> = {
+    diferencias: ['Integrity Report', '/servicios/integrity-report#alcance'],
+    cotizacion: ['una cotización', '/contacto?servicio=integrity-report'],
+    precio: ['una cotización', '/contacto?servicio=poligrafo'],
+    modalidad: ['cotizar AMITAI®', '/contacto?servicio=amitai-honestidad'],
+  }
+  const link = links[faq._key]
+  if (!link) return faq.answer
+  const [label, href] = link
+  const start = faq.answer.indexOf(label)
+  if (start < 0) return faq.answer
+  return (
+    <>
+      {faq.answer.slice(0, start)}
+      <a className="underline" href={href}>{label}</a>
+      {faq.answer.slice(start + label.length)}
+    </>
+  )
+}
 
 interface FaqSectionProps {
   items?: FaqItemData[]
@@ -17,7 +40,7 @@ const fallbackFaqs: FaqItemData[] = [
     _key: '1',
     question: '¿Es legal la prueba de polígrafo en Ecuador?',
     answer:
-      'Sí. En Ecuador, la aplicación del polígrafo está permitida en procesos de preempleo y en investigaciones internas corporativas, siempre que exista consentimiento informado y escrito del evaluado. Nuestros protocolos cumplen con la legislación ecuatoriana vigente y los estándares internacionales de la American Polygraph Association (APA).',
+      'Antes de solicitar una prueba, consulte con su asesoría jurídica si procede para el cargo y la finalidad previstos. Revise con el equipo cómo se informa a la persona evaluada, cómo se documenta su consentimiento y qué uso se dará al informe.',
   },
   {
     _key: '2',
@@ -29,31 +52,31 @@ const fallbackFaqs: FaqItemData[] = [
     _key: '3',
     question: '¿Cómo se protege la confidencialidad de los resultados?',
     answer:
-      'Los informes son entregados exclusivamente al responsable designado por la empresa contratante, mediante canales seguros. Ningún resultado es compartido con terceros sin autorización expresa. Nuestros profesionales están sujetos a estrictos acuerdos de confidencialidad y el manejo de datos cumple con la Ley Orgánica de Protección de Datos Personales del Ecuador.',
+      'El informe se dirige al responsable designado por la empresa. Al coordinar la evaluación, confirme el canal de entrega, quién podrá acceder a los resultados y durante cuánto tiempo se conservarán. Para cotizar, evite incluir expedientes o datos personales de candidatos.',
   },
   {
     _key: '4',
     question: '¿Se puede aplicar el polígrafo a empleados actuales?',
     answer:
-      'Sí. Además de los procesos de preempleo, aplicamos exámenes poligráficos en investigaciones de fraude, robo, filtración de información, y otras situaciones donde es necesario establecer la verdad dentro de un equipo de trabajo. Esta modalidad también cuenta con protocolos de consentimiento y cumple la misma rigurosidad técnica que los procesos de contratación.',
+      'Sí. Las pruebas de rutina se dirigen a personal activo. Si se investiga un incidente concreto, indique el objetivo de la evaluación sin enviar nombres ni detalles sensibles por el formulario. Consulte primero si la prueba es adecuada para el caso.',
   },
   {
     _key: '5',
     question: '¿Qué es el AMITAI y por qué es diferente a otros tests?',
     answer:
-      'AMITAI® es un test psicométrico desarrollado y validado en 16 países para evaluar la propensión a la deshonestidad laboral. A diferencia de los tests de personalidad genéricos, fue diseñado específicamente para contextos corporativos y mide factores de riesgo concretos: tendencia al fraude, robo, falsedad en el historial y actitud ante las normas. Es especialmente útil para puestos con acceso a información sensible, manejo de dinero o posiciones de confianza.',
+      'AMITAI® Honestidad es un test de integridad laboral en línea. Explora actitudes ante las normas y situaciones de riesgo en el trabajo. El informe puede orientar la entrevista y debe interpretarse junto con las demás fuentes del proceso de selección.',
   },
   {
     _key: '6',
     question: '¿En qué sectores trabajan habitualmente?',
     answer:
-      'Trabajamos con empresas de todos los sectores: banca y finanzas, logística y transporte, retail, tecnología, salud, manufactura y sector público. Nuestros servicios se adaptan a los requisitos específicos de cada industria — por ejemplo, para empresas con flotas contamos con programas de Seguridad Vial certificados por SETEC, y para entidades financieras aplicamos protocolos reforzados de verificación de antecedentes.',
+      'Trabajamos con empresas de banca y finanzas, logística y transporte, comercio, tecnología, salud, manufactura y el sector público. Antes de cotizar, indique el cargo y qué necesita evaluar.',
   },
   {
     _key: '7',
     question: '¿Cómo solicito una cotización?',
     answer:
-      'Puede contactarnos directamente por WhatsApp, por teléfono o a través del formulario de contacto en este sitio. Le responderemos en un plazo máximo de 24 horas hábiles con una propuesta adaptada a sus necesidades y el tamaño de su empresa.',
+      'Indique qué servicio necesita, la ciudad, el número de personas y las fechas previstas. Puede usar el formulario de contacto, el teléfono o WhatsApp. Para esta primera consulta no necesitamos datos de los candidatos.',
   },
 ]
 
@@ -61,8 +84,14 @@ function StaticColumn({ className, children }: React.ComponentProps<typeof FadeI
   return <div className={className}>{children}</div>
 }
 
+// Native details work before hydration. Keep the existing animated home accordion with JS.
+const subscribe = () => () => {}
+const onClient = () => true
+const onServer = () => false
+
 export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
   const [openKey, setOpenKey] = useState<string | null>(null)
+  const hydrated = useSyncExternalStore(subscribe, onClient, onServer)
   const Column = serviceIntroduction ? StaticColumn : FadeInSection
   const faqs = items && items.length > 0 ? items : fallbackFaqs
 
@@ -121,12 +150,12 @@ export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
                   </>
                 )
                 const answer = (
-                  <p className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
-                    {faq.answer}
+                  <p id={serviceIntroduction ? faq._key : undefined} className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl scroll-mt-32">
+                    {serviceIntroduction ? answerContent(faq) : faq.answer}
                   </p>
                 )
 
-                if (serviceIntroduction) {
+                if (serviceIntroduction || !hydrated) {
                   return (
                     <div key={faq._key} role="listitem">
                       <details name="service-faq" className="group/faq">
