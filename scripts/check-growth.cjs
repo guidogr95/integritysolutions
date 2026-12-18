@@ -182,7 +182,7 @@ test('tablet counter figures stay separated and FAQ links open below the header'
     await page.evaluate(() => document.fonts.ready)
     for (const width of [640, 720, 768, 1024]) {
       await page.setViewportSize({ width, height: 900 })
-      const boxes = await page.locator('section[aria-label="Estadísticas"] ul:first-child li p:first-child').evaluateAll(els =>
+      const boxes = await page.locator('section[aria-label="Estadísticas"] ul.grid li p:first-child').evaluateAll(els =>
         els.map(el => {
           const range = document.createRange()
           range.selectNodeContents(el)
