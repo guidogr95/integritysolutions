@@ -7,6 +7,29 @@ import { Container } from '@/components/ui/Container'
 import { FadeInSection } from '@/components/ui/Motion'
 import type { FaqItemData } from '@/lib/sanity/types'
 
+// Keep the link text identical to the editorial answer. These targets
+// are authored locally and never taken from arbitrary CMS markup.
+function answerContent(faq: FaqItemData) {
+  const links: Record<string, [string, string]> = {
+    diferencias: ['Integrity Report', '/servicios/integrity-report#alcance'],
+    cotizacion: ['una cotización', '/contacto?servicio=integrity-report'],
+    precio: ['una cotización', '/contacto?servicio=poligrafo'],
+    modalidad: ['cotizar AMITAI®', '/contacto?servicio=amitai-honestidad'],
+  }
+  const link = links[faq._key]
+  if (!link) return faq.answer
+  const [label, href] = link
+  const start = faq.answer.indexOf(label)
+  if (start < 0) return faq.answer
+  return (
+    <>
+      {faq.answer.slice(0, start)}
+      <a className="underline" href={href}>{label}</a>
+      {faq.answer.slice(start + label.length)}
+    </>
+  )
+}
+
 interface FaqSectionProps {
   items?: FaqItemData[]
   serviceIntroduction?: string
@@ -128,14 +151,14 @@ export function FaqSection({ items, serviceIntroduction }: FaqSectionProps) {
                 )
                 const answer = (
                   <p className="text-[#6B6B6B] text-base leading-relaxed pb-6 max-w-2xl">
-                    {faq.answer}
+                    {serviceIntroduction ? answerContent(faq) : faq.answer}
                   </p>
                 )
 
                 if (serviceIntroduction || !hydrated) {
                   return (
                     <div key={faq._key} role="listitem">
-                      <details name="service-faq" className="group/faq">
+                      <details id={serviceIntroduction ? faq._key : undefined} name="service-faq" className="group/faq">
                         <summary className={`${triggerClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
                           {question}
                         </summary>

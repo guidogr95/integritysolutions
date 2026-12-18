@@ -144,6 +144,7 @@ export function MobileMenu() {
       <div
         role="dialog"
         inert={!open}
+        aria-hidden={!open}
         aria-modal="true"
         onKeyDown={e => {
           if (e.key === 'Escape') setOpen(false)
@@ -153,7 +154,8 @@ export function MobileMenu() {
           const last = controls[controls.length - 1]
           if (e.target === (e.shiftKey ? first : last)) {
             e.preventDefault()
-            ;(e.shiftKey ? last : first).focus()
+            const target = e.shiftKey ? last : first
+            target.focus()
           }
         }}
         aria-label="Menú de navegación"
